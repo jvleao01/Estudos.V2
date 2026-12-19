@@ -44,10 +44,10 @@ def salvar():
         if not materia_existe(cur, mid):
             raise ErroValidacao("Matéria não encontrada.")
         cur.execute(
-            "INSERT INTO sessoes_estudo (materia_id, inicio, minutos) VALUES (%s, %s, %s)",
+            "INSERT INTO sessoes_estudo (materia_id, inicio, minutos) VALUES (%s, %s, %s) RETURNING id",
             (mid, inicio, minutos),
         )
-        sessao = {"id": cur.lastrowid, "materiaId": mid, "inicio": inicio.isoformat(), "minutos": minutos}
+        sessao = {"id": cur.fetchone()["id"], "materiaId": mid, "inicio": inicio.isoformat(), "minutos": minutos}
         return jsonify(sessao), 201
 
 

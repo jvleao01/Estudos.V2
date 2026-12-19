@@ -1,10 +1,10 @@
 """API de matérias: /api/materias"""
 import re
 
-import pymysql
+import psycopg
 from flask import Blueprint, jsonify, request
 
-from conexao.conexao import get_conexao
+from conexao.conexao import SQL_HOJE, get_conexao
 from rotas.validacao import ErroValidacao, erro, pontos_json, validar_pontos
 
 bp = Blueprint("materias", __name__, url_prefix="/api/materias")
@@ -27,12 +27,12 @@ RE_COR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 SQL_LISTA = """
 SELECT m.id, m.nome, m.semestre, m.cor, m.icone, m.status, m.nota_minima, m.nota_total,
-       COALESCE((SELECT SUM(s.minutos) FROM sessoes_estudo s WHERE s.materia_id = m.id), 0) AS minutosTotais,
+       COALESCE((SELECT SUM(s.minutos) FROM sessoes_estudo s WHERE s.materia_id = m.id), 0) AS "minutosTotais",
        (SELECT COUNT(*) FROM trabalhos t WHERE t.materia_id = m.id) AS trabalhos,
-       (SELECT COUNT(*) FROM trabalhos t WHERE t.materia_id = m.id AND NOT t.concluido) AS trabalhosPendentes
+       (SELECT COUNT(*) FROM trabalhos t WHERE t.materia_id = m.id AND NOT t.concluido) AS "trabalhosPendentes"
 FROM materias m
 {where}
-ORDER BY m.status = 'cursada', IF(m.status = 'cursada', m.semestre, '') DESC, m.nome
+ORDER BY m.status = 'cursada', CASE WHEN m.status = 'cursada' THEN m.semestre ELSE '' END DESC, m.nome
 """
 
 
@@ -99,7 +99,7 @@ def buscar(cur, where="", params=()):
     marcadores = ",".join(["%s"] * len(ids))
     cur.execute(
         f"SELECT materia_id, titulo, data FROM provas "
-        f"WHERE materia_id IN ({marcadores}) AND data >= CURDATE() AND NOT concluido ORDER BY data, id",
+        f"WHERE materia_id IN ({marcadores}) AND data >= {SQL_HOJE} AND NOT concluido ORDER BY data, id",
         ids,
     )
     provas = {}
@@ -127,7 +127,7 @@ def _validacao(e):
     return erro(str(e), 400)
 
 
-@bp.errorhandler(pymysql.err.IntegrityError)
+@bp.errorhandler(psycopg.errors.UniqueViolation)
 def _duplicado(_e):
     return erro("Já existe uma matéria com esse nome nesse semestre.", 409)
 
@@ -151,12 +151,12 @@ def criar():
             dados["cor"] = proxima_cor(cur)
         cur.execute(
             "INSERT INTO materias (nome, semestre, cor, icone, status, nota_minima, nota_total) "
-            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            "VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id",
             (dados["nome"], dados["semestre"], dados["cor"],
              dados.get("icone", ICONE_PADRAO), dados["status"],
              dados["nota_minima"], dados["nota_total"]),
         )
-        return jsonify(buscar_uma(cur, cur.lastrowid)), 201
+        return jsonify(buscar_uma(cur, cur.fetchone()["id"])), 201
 
 
 @bp.patch("/<int:mid>")

@@ -1,46 +1,43 @@
-import pymysql
+import psycopg
 import pytest
 
-from conftest import BACKEND, _executar_script
-
-
-def _script_teste():
-    sql = (BACKEND / "sql" / "bd.sql").read_text(encoding="utf-8")
-    return sql.replace("`estudos`", "`estudos_test`")
+from conftest import BACKEND
 
 
 def _materia(cur):
     cur.execute(
-        "INSERT INTO materias (nome, semestre, cor, status) VALUES ('Cálculo', '2026.2', '#6c8cff', 'cursando')"
+        "INSERT INTO materias (nome, semestre, cor, status) VALUES ('Cálculo', '2026.2', '#6c8cff', 'cursando') RETURNING id"
     )
-    return cur.lastrowid
+    return cur.fetchone()[0]
 
 
 def test_provas_tem_concluido_padrao_falso(db):
     with db.cursor() as cur:
         mid = _materia(cur)
         cur.execute("INSERT INTO provas (materia_id, titulo, data) VALUES (%s, 'P1', '2026-12-01')", (mid,))
-        cur.execute("SELECT concluido FROM provas WHERE id = %s", (cur.lastrowid,))
+        cur.execute("SELECT concluido FROM provas")
         assert cur.fetchone()[0] == 0
 
 
 def test_entrega_obrigatoria(db):
     with db.cursor() as cur:
         mid = _materia(cur)
-        # O XAMPP vem sem modo estrito (NOT NULL faltando vira só aviso); a regra da tabela é testada em modo estrito.
-        cur.execute("SET SESSION sql_mode = 'STRICT_ALL_TABLES'")
-        try:
-            with pytest.raises((pymysql.err.IntegrityError, pymysql.err.OperationalError)):
-                cur.execute("INSERT INTO trabalhos (materia_id, titulo) VALUES (%s, 'Lista')", (mid,))
-        finally:
-            cur.execute("SET SESSION sql_mode = DEFAULT")
+        with pytest.raises(psycopg.errors.NotNullViolation):
+            cur.execute("INSERT INTO trabalhos (materia_id, titulo) VALUES (%s, 'Lista')", (mid,))
+
+
+def test_nome_repetido_ignora_acento_e_maiuscula(db):
+    with db.cursor() as cur:
+        _materia(cur)
+        with pytest.raises(psycopg.errors.UniqueViolation):
+            cur.execute("INSERT INTO materias (nome, semestre, cor, status) VALUES ('CALCULO', '2026.2', '#6c8cff', 'cursando')")
 
 
 def test_bd_sql_pode_rodar_de_novo_sem_perder_dados(db):
     with db.cursor() as cur:
         mid = _materia(cur)
         cur.execute("INSERT INTO provas (materia_id, titulo, data) VALUES (%s, 'P1', '2026-12-01')", (mid,))
-        _executar_script(cur, _script_teste())
+        cur.execute((BACKEND / "sql" / "bd.sql").read_text(encoding="utf-8"))
         cur.execute("SELECT COUNT(*) FROM provas")
         assert cur.fetchone()[0] == 1
 

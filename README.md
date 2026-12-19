@@ -74,7 +74,7 @@ Resumo da semana atual (segunda a domingo):
 | Animação | **AOS** (via CDN) | Efeito de entrada (fade-up) dos cards |
 | Fonte | **Inter** (Google Fonts) | Tipografia |
 | Backend | **Python 3 + Flask** | API REST em JSON e servidor das páginas |
-| Banco | **MariaDB/MySQL** do XAMPP + **PyMySQL** | Armazenamento dos dados |
+| Banco | **PostgreSQL** no Neon + **psycopg** | Armazenamento dos dados |
 | Testes | **pytest** (API) e **node --test** (funções JS) | Testes automáticos |
 | Atalho | **Windows Batch** (`iniciar.bat`) | Liga o banco e o servidor com dois cliques |
 
@@ -82,43 +82,41 @@ Resumo da semana atual (segunda a domingo):
 
 ## Como rodar
 
-O XAMPP é usado **só como banco de dados** (MariaDB na porta **8000**; a 3306 é do MySQL 8). O Apache do XAMPP não é usado: o Flask entrega as páginas e a API no mesmo endereço.
+O banco fica no **Neon** (PostgreSQL) e o mesmo banco atende o computador e o site no ar.
 
 ### Primeira vez
 
-1. **Ambiente Python:**
+1. **Crie o banco:** em [neon.com](https://neon.com), novo projeto na região **AWS US East 2 (Ohio)**. Em **Connect**, copie o endereço (*connection string*).
+2. **Guarde o endereço:** copie `.env.example` para `.env` e cole o endereço em `DATABASE_URL`. O `.env` tem a senha do banco e não vai para o GitHub.
+3. **Ambiente Python:**
    ```
    python -m venv .venv
-   .venv\Scripts\python -m pip install -r backend\requirements.txt
+   .venv\Scripts\python -m pip install -r backend\requirements-dev.txt
    ```
-2. **Ligue o banco:** pelo painel do XAMPP (só o **MySQL**) ou direto:
-   ```
-   c:\xampp\mysql\bin\mysqld.exe --defaults-file=c:\xampp\mysql\bin\my.ini --standalone --console
-   ```
-3. **Crie o banco:**
-   ```
-   c:\xampp\mysql\bin\mysql -uroot -h127.0.0.1 -P8000 < backend\sql\bd.sql
-   ```
-   Opcional, **dados de exemplo** (⚠️ **apaga todos os dados atuais**, use só num banco novo):
-   ```
-   c:\xampp\mysql\bin\mysql -uroot -h127.0.0.1 -P8000 estudos < backend\sql\seed.sql
-   ```
+4. **Crie as tabelas**, de um destes jeitos:
+   - **Trazendo os dados do XAMPP** (com o MySQL dele ligado): `.venv\Scripts\python backend\sql\migrar_do_xampp.py`. Só lê do XAMPP e para se o Neon já tiver dados.
+   - **Começando vazio:** cole `backend/sql/bd.sql` no **SQL Editor** do Neon.
 
 ### Dia a dia
 
-Dê dois cliques em **`iniciar.bat`**: ele liga o MariaDB (se ainda não estiver ligado), inicia o servidor e abre `http://localhost:5000`. Para parar, feche a janela do servidor.
-
-Ou manualmente:
-```
-.venv\Scripts\python backend\app.py
-```
+Dê dois cliques em **`iniciar.bat`**: ele inicia o servidor e abre `http://localhost:5000`. Para parar, feche a janela.
 
 ### Atualizou o projeto?
-Rode o `bd.sql` de novo para criar as tabelas e colunas novas. Ele **não apaga dados**.
+Rode o `bd.sql` de novo no SQL Editor do Neon. Ele **não apaga dados**.
+
+### Colocar no ar (Render)
+
+⚠️ O app **não tem login**: quem tiver o link vê, edita e apaga os dados.
+
+1. Envie o projeto para o GitHub.
+2. Em [render.com](https://render.com): **New > Blueprint** e escolha o repositório. O `render.yaml` já tem toda a configuração.
+3. Cole o endereço do Neon quando ele pedir o `DATABASE_URL`.
+
+No plano grátis o site dorme sem uso, e o primeiro acesso demora mais.
 
 ### Configuração
-- Banco, por variáveis de ambiente: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (padrões: `127.0.0.1`, `8000`, `root`, vazio, `estudos`).
-- XAMPP fora de `c:\xampp`: defina `XAMPP_DIR` antes de usar o `iniciar.bat`.
+- `DATABASE_URL`: endereço do banco, no `.env` (computador) ou no painel (Render).
+- O banco do XAMPP lido na cópia dos dados: `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` (padrões: `127.0.0.1`, `8000`, `root`, vazio, `estudos`).
 - Links da faculdade: constantes no topo de `frontend/assets/js/universidade.js`.
 
 ---
@@ -130,7 +128,7 @@ Rode o `bd.sql` de novo para criar as tabelas e colunas novas. Ele **não apaga 
 node --test tests/*.test.js
 ```
 
-Os testes da API usam um banco separado (`estudos_test`), criado e apagado automaticamente; seus dados não são tocados.
+Os testes da API precisam de um servidor PostgreSQL, indicado em `TESTE_DATABASE_URL` (padrão: `postgresql://postgres:postgres@127.0.0.1:5432/postgres`); sem ele, são pulados. Eles criam e apagam nele um banco separado (`estudos_test`); seus dados não são tocados.
 
 ---
 
@@ -161,7 +159,9 @@ Estudos.V2/
 | Arquivo | Função principal |
 |---|---|
 | `index.html` | Página inicial (Dashboard) com gráficos, provas, notas e a semana |
-| `iniciar.bat` | Atalho do Windows: liga o MariaDB do XAMPP, inicia o Flask e abre o navegador |
+| `iniciar.bat` | Atalho do Windows: inicia o Flask e abre o navegador |
+| `render.yaml`, `.python-version` | Configuração do site no Render |
+| `.env.example` | Modelo do `.env`, com o endereço do banco |
 | `README.md` | Este documento |
 
 ### Backend (`backend/`)
@@ -169,7 +169,8 @@ Estudos.V2/
 | Arquivo | Função principal |
 |---|---|
 | `app.py` | Cria o servidor Flask, registra as rotas da API e entrega as páginas (só `index.html` da raiz e a pasta `frontend/`) |
-| `requirements.txt` | Dependências Python (Flask, PyMySQL, pytest) |
+| `requirements.txt` | Dependências do app (Flask, psycopg, gunicorn) |
+| `requirements-dev.txt` | As do app, mais pytest e PyMySQL (cópia do XAMPP) |
 | `conexao/conexao.py` | Abre a conexão com o banco usando as variáveis de ambiente; avisa quando o banco está fora do ar |
 | `rotas/validacao.py` | Validações compartilhadas (datas, pontos com 1 casa decimal, regras de nota) e o formato das mensagens de erro |
 | `rotas/materias.py` | API de matérias: listar, criar, editar, finalizar e excluir; calcula horas, trabalhos e próximas provas |
@@ -179,8 +180,9 @@ Estudos.V2/
 | `rotas/calendario.py` | Datas do semestre e dias de aula, aulas desmarcadas e os dados de um mês para o calendário |
 | `rotas/sessoes.py` | Grava as sessões do Cronômetro e o resumo de tempo estudado |
 | `rotas/dashboard.py` | Dados da semana para o Dashboard (tempo por matéria e por dia, próximas provas) |
-| `sql/bd.sql` | Cria o banco e as tabelas; pode rodar de novo sem apagar dados |
+| `sql/bd.sql` | Cria as tabelas; pode rodar de novo sem apagar dados |
 | `sql/seed.sql` | Dados de exemplo (⚠️ apaga os dados atuais) |
+| `sql/migrar_do_xampp.py` | Cria as tabelas no Neon e copia os dados do XAMPP |
 | `tests/conftest.py` | Prepara o banco de teste `estudos_test` e limpa as tabelas a cada teste |
 | `tests/test_*.py` | Testes de cada rota da API, do banco e do servidor |
 
@@ -263,7 +265,7 @@ Todas as respostas são JSON. Erros vêm como `{"erro": "mensagem em português"
 
 ## Banco de dados
 
-Banco `estudos` (MariaDB), criado por `backend/sql/bd.sql`:
+Banco PostgreSQL, criado por `backend/sql/bd.sql`:
 
 | Tabela | Guarda |
 |---|---|

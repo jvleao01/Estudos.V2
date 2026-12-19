@@ -10,7 +10,7 @@ SQL_ITENS = """
 SELECT * FROM (
   SELECT id, materia_id, 'prova' AS tipo, titulo, data, valor, nota, simulado, concluido FROM provas
   UNION ALL
-  SELECT id, materia_id, 'trabalho' AS tipo, titulo, entrega AS data, valor, nota, 0 AS simulado, concluido
+  SELECT id, materia_id, 'trabalho' AS tipo, titulo, entrega AS data, valor, nota, FALSE AS simulado, concluido
   FROM trabalhos
 ) i
 WHERE i.materia_id IN ({marcadores})

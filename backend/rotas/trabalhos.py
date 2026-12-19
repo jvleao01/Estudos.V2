@@ -12,7 +12,7 @@ SELECT t.id, t.materia_id, m.nome AS materia_nome, m.cor AS materia_cor, m.icone
 FROM trabalhos t JOIN materias m ON m.id = t.materia_id
 {where}
 ORDER BY t.concluido,
-         IF(t.concluido, NULL, t.entrega),
+         CASE WHEN t.concluido THEN NULL ELSE t.entrega END,
          t.entrega DESC,
          t.id
 """
@@ -60,10 +60,10 @@ def criar():
         if not materia_existe(cur, dados["materia_id"]):
             raise ErroValidacao("Matéria não encontrada.")
         cur.execute(
-            "INSERT INTO trabalhos (materia_id, titulo, entrega, valor) VALUES (%s, %s, %s, %s)",
+            "INSERT INTO trabalhos (materia_id, titulo, entrega, valor) VALUES (%s, %s, %s, %s) RETURNING id",
             (dados["materia_id"], dados["titulo"], dados["entrega"], dados["valor"]),
         )
-        return jsonify(buscar_um(cur, cur.lastrowid)), 201
+        return jsonify(buscar_um(cur, cur.fetchone()["id"])), 201
 
 
 @bp.patch("/<int:tid>")

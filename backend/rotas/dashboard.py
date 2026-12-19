@@ -24,7 +24,7 @@ def dashboard():
     with get_conexao() as con, con.cursor() as cur:
         # Só matérias com tempo na semana (as outras ficam fora dos gráficos).
         cur.execute(
-            """SELECT m.id, m.nome, m.cor, m.icone, SUM(s.minutos) AS minutosSemana
+            """SELECT m.id, m.nome, m.cor, m.icone, SUM(s.minutos) AS "minutosSemana"
                FROM sessoes_estudo s JOIN materias m ON m.id = s.materia_id
                WHERE DATE(s.inicio) BETWEEN %s AND %s
                GROUP BY m.id, m.nome, m.cor, m.icone

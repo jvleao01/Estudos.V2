@@ -64,6 +64,16 @@ def test_icone_padrao_criar_e_editar(client):
     assert client.patch(f"{URL}/{m['id']}", json={"icone": "x"}).status_code == 400
 
 
+def test_caractere_nulo_400(client):
+    assert criar(client, nome="Cál\x00culo").status_code == 400
+
+
+def test_ordem_ignora_acento_e_maiuscula(client):
+    for nome in ["Zoologia", "álgebra", "Biologia", "Ética"]:
+        criar(client, nome=nome)
+    assert [m["nome"] for m in client.get(URL).get_json()] == ["álgebra", "Biologia", "Ética", "Zoologia"]
+
+
 def test_corpo_invalido_400(client):
     assert client.post(URL, data="nada", content_type="text/plain").status_code == 400
 
@@ -108,8 +118,8 @@ def test_agregados(client, db):
             [(mid, 90), (mid, 45), (outra, 500)],
         )
         cur.executemany(
-            "INSERT INTO trabalhos (materia_id, titulo, concluido) VALUES (%s, %s, %s)",
-            [(mid, "T1", 1), (mid, "T2", 0), (mid, "T3", 0)],
+            "INSERT INTO trabalhos (materia_id, titulo, concluido, entrega) VALUES (%s, %s, %s, CURRENT_DATE)",
+            [(mid, "T1", True), (mid, "T2", False), (mid, "T3", False)],
         )
         cur.executemany(
             "INSERT INTO provas (materia_id, titulo, data) VALUES (%s, %s, %s)",
@@ -146,7 +156,7 @@ def test_patch_e_delete_inexistente_404(client):
 def test_delete_remove_dependentes(client, db):
     mid = criar(client).get_json()["id"]
     with db.cursor() as cur:
-        cur.execute("INSERT INTO provas (materia_id, titulo, data) VALUES (%s, 'P', CURDATE())", (mid,))
+        cur.execute("INSERT INTO provas (materia_id, titulo, data) VALUES (%s, 'P', CURRENT_DATE)", (mid,))
     assert client.delete(f"{URL}/{mid}").status_code == 204
     assert client.get(URL).get_json() == []
     with db.cursor() as cur:
@@ -219,9 +229,9 @@ def test_patch_minimo_compara_com_total_gravado(client):
 def test_materia_antiga_sem_valores_aceita_patch_parcial(client, db):
     with db.cursor() as cur:
         cur.execute(
-            "INSERT INTO materias (nome, semestre, cor, status) VALUES ('Antiga', '2026.2', '#6c8cff', 'cursando')"
+            "INSERT INTO materias (nome, semestre, cor, status) VALUES ('Antiga', '2026.2', '#6c8cff', 'cursando') RETURNING id"
         )
-        mid = cur.lastrowid
+        mid = cur.fetchone()[0]
     r = client.patch(f"{URL}/{mid}", json={"nome": "Antiga 2"})
     assert r.status_code == 200
     assert (r.get_json()["notaMinima"], r.get_json()["notaTotal"]) == (None, None)

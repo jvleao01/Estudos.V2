@@ -86,11 +86,10 @@ def gravar_semestre(semestre):
         if any(chave not in do_semestre for chave in limpo):
             raise ErroValidacao("Matéria não pertence a esse semestre.")
         # Tudo validado: grava numa transação só (a conexão é autocommit).
-        con.begin()
-        try:
+        with con.transaction():
             cur.execute(
                 "INSERT INTO semestres (semestre, inicio, fim) VALUES (%s, %s, %s) "
-                "ON DUPLICATE KEY UPDATE inicio = VALUES(inicio), fim = VALUES(fim)",
+                "ON CONFLICT (semestre) DO UPDATE SET inicio = EXCLUDED.inicio, fim = EXCLUDED.fim",
                 (semestre, inicio, fim))
             for chave, dias in limpo.items():
                 mid = do_semestre[chave]
@@ -98,10 +97,6 @@ def gravar_semestre(semestre):
                 if dias:
                     cur.executemany("INSERT INTO aulas_semana (materia_id, dia_semana) VALUES (%s, %s)",
                                     [(mid, d) for d in dias])
-            con.commit()
-        except Exception:
-            con.rollback()
-            raise
         return jsonify(buscar_semestre(cur, semestre))
 
 
@@ -117,7 +112,8 @@ def desmarcar():
     with get_conexao() as con, con.cursor() as cur:
         if isinstance(mid, bool) or not isinstance(mid, int) or not materia_existe(cur, mid):
             raise ErroValidacao("Matéria não encontrada.")
-        cur.execute("INSERT IGNORE INTO aulas_desmarcadas (materia_id, data) VALUES (%s, %s)", (mid, data))
+        cur.execute("INSERT INTO aulas_desmarcadas (materia_id, data) VALUES (%s, %s) "
+                    "ON CONFLICT DO NOTHING", (mid, data))
         return jsonify(materiaId=mid, data=data), 201
 
 

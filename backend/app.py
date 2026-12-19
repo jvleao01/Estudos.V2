@@ -4,6 +4,7 @@ Rodar:  .venv\\Scripts\\python backend\\app.py
 """
 from pathlib import Path
 
+import psycopg
 from flask import Flask, jsonify, send_from_directory
 
 from conexao.conexao import BancoIndisponivel, get_conexao
@@ -35,7 +36,11 @@ def create_app():
 
     @app.errorhandler(BancoIndisponivel)
     def banco_indisponivel(_e):
-        return jsonify(erro="Banco de dados indisponível. O MySQL do XAMPP está ligado?"), 503
+        return jsonify(erro="Banco de dados indisponível. Tente de novo em alguns segundos."), 503
+
+    @app.errorhandler(psycopg.DataError)
+    def dado_invalido(_e):  # ex.: caractere nulo num texto, que o PostgreSQL não aceita
+        return jsonify(erro="Dados inválidos."), 400
 
     @app.get("/api/saude")
     def saude():

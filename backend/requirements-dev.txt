@@ -1,0 +1,4 @@
+# Só no computador: testes e a cópia dos dados do XAMPP
+-r requirements.txt
+pytest==8.3.4
+PyMySQL==1.1.1

@@ -1,0 +1,13 @@
+# Receita do Render (New > Blueprint). O DATABASE_URL é pedido no painel e não fica no repositório.
+services:
+  - type: web
+    name: estudos
+    runtime: python
+    plan: free
+    region: ohio # a mesma região do banco no Neon (AWS US East 2)
+    buildCommand: pip install -r backend/requirements.txt
+    startCommand: gunicorn --chdir backend --workers 1 --threads 4 "app:create_app()"
+    healthCheckPath: / # não usa o banco, para o Neon poder dormir
+    envVars:
+      - key: DATABASE_URL
+        sync: false

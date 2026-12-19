@@ -16,11 +16,18 @@ def test_caminho_inexistente_404(client):
 def test_banco_indisponivel_503(monkeypatch):
     from app import create_app
 
-    monkeypatch.setenv("DB_PORT", "1")
+    monkeypatch.setenv("DATABASE_URL", "postgresql://x:x@127.0.0.1:1/x")
     app = create_app()
     r = app.test_client().get("/api/saude")
     assert r.status_code == 503
-    assert "MySQL" in r.get_json()["erro"]
+    assert "indisponível" in r.get_json()["erro"]
+
+
+def test_sem_database_url_503(monkeypatch):
+    from app import create_app
+
+    monkeypatch.delenv("DATABASE_URL")
+    assert create_app().test_client().get("/api/saude").status_code == 503
 
 
 def test_saude_ok(client):
