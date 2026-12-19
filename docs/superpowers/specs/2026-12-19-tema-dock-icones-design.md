@@ -5,7 +5,7 @@ Deixar o app mais chamativo: visual bem mais escuro com tons de azul, um Dock (i
 
 ## Design aprovado
 - **Dock no computador (≥ 900px):** flutua no topo com os 7 itens; ícones crescem perto do mouse, nome aparece embaixo, ponto na página atual.
-- **Dock no celular:** flutua embaixo com Início, Matérias, Trabalhos, Calendário, Cronômetro e Faculdade, com o mesmo visual do computador (ajuste pedido após a primeira versão). Sem ☰ nem gaveta. Notas fica no link "Ver notas" do Início.
+- **Dock no celular:** escondido atrás de um botão embaixo; ao apertar, aparecem as 7 páginas com o mesmo visual do computador (ajuste pedido após as primeiras versões). Fecha no botão, fora do menu ou com Esc.
 - **Tema:** fundo `#050810`, cartões `#0b1220`, bordas azuladas, destaque azul vivo, brilho azul suave no topo. As cores das matérias não mudam.
 - **Ícones:** 24 no formulário, abaixo da cor (computação, matemática, ciência, gerais). Padrão: livro. Aparecem na cor da matéria em Matérias, Notas, Trabalhos e Início.
 - **Banco:** coluna `materias.icone VARCHAR(20) NOT NULL DEFAULT 'livro'`, com backup do banco real antes.

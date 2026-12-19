@@ -1,5 +1,6 @@
 /* Dock (menu principal). O visual fica em style.css; aqui, o crescimento dos ícones perto do mouse ou do dedo
    e, no toque, escolher deslizando: o ícone sob o dedo mostra o nome e abre ao soltar.
+   No celular o Dock fica escondido: este script cria o botão que o mostra e esconde.
    Com "reduzir movimento" os ícones não crescem. Depende de: dock-utils.js */
 (function () {
   const dock = document.querySelector('.dock');
@@ -129,5 +130,37 @@
   dock.addEventListener('focusout', acordar);
   ANIMA.addEventListener('change', repouso);
   window.addEventListener('resize', repouso);
-  window.addEventListener('pageshow', repouso); // voltar pelo histórico não deixa um ícone crescido
+
+  // ---------- celular: botão que mostra e esconde o Dock ----------
+  const pagina = document.body;
+  dock.id = dock.id || 'menu-principal';
+  const botao = document.createElement('button');
+  botao.type = 'button';
+  botao.className = 'dock-botao';
+  botao.setAttribute('aria-controls', dock.id);
+  botao.innerHTML = '<svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16"/><path d="M4 12h16"/><path d="M4 18h16"/></svg>';
+  const fundo = document.createElement('div');
+  fundo.className = 'dock-fundo';
+  dock.before(fundo, botao);
+
+  const aberto = () => pagina.classList.contains('dock-aberto');
+  function mostrar(sim) {
+    pagina.classList.toggle('dock-aberto', sim);
+    botao.setAttribute('aria-expanded', String(sim));
+    botao.setAttribute('aria-label', sim ? 'Fechar menu' : 'Abrir menu');
+  }
+  mostrar(false);
+  botao.addEventListener('click', () => mostrar(!aberto()));
+  fundo.addEventListener('click', () => mostrar(false));
+  dock.addEventListener('click', (e) => { if (e.target.closest('a')) mostrar(false); });
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && aberto()) { mostrar(false); botao.focus(); }
+  });
+  // Tab para fora do menu fecha, para o foco não ficar atrás do fundo escuro
+  dock.addEventListener('focusout', (e) => {
+    if (e.relatedTarget && !dock.contains(e.relatedTarget) && e.relatedTarget !== botao) mostrar(false);
+  });
+  COMPUTADOR.addEventListener('change', () => mostrar(false));
+
+  window.addEventListener('pageshow', () => { repouso(); mostrar(false); }); // voltar pelo histórico não deixa um ícone crescido
 })();

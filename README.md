@@ -61,7 +61,7 @@ Resumo da semana atual (segunda a domingo):
 
 ### Menu
 - **Computador:** Dock flutuante no topo com todas as páginas; os ícones crescem perto do mouse.
-- **Celular:** Dock embaixo com o mesmo visual: Início, Matérias, Trabalhos, Calendário, Cronômetro e Faculdade; dá para deslizar o dedo e soltar no ícone. Notas abre pelo card do Início.
+- **Celular:** o botão ☰ embaixo mostra o mesmo Dock, com todas as páginas; dá para deslizar o dedo e soltar no ícone. Fecha no ✕, tocando fora ou com Esc.
 
 ---
 
@@ -202,7 +202,7 @@ Os arquivos `*-utils.js` têm só **funções puras** (contas e regras, sem mexe
 |---|---|
 | `api.js` | `apiFetch()`: chama a API e transforma erros em mensagens em português |
 | `ui.js` | Componentes compartilhados: criar elementos, ícones, toast, menu de ações, diálogos e abas |
-| `dock.js` | Dock: faz os ícones crescerem perto do mouse ou do dedo e abre o item ao soltar |
+| `dock.js` | Dock: faz os ícones crescerem perto do mouse ou do dedo e abre o item ao soltar; no celular, o botão que mostra e esconde o Dock |
 | `dock-utils.js` | Contas do Dock: tamanho de cada ícone e a mola da animação |
 | `icones-materias.js` | Os 24 ícones de matéria e o selo colorido que aparece nas telas |
 | `animacoes.js` | Animação de entrada (fade-up) com AOS |
@@ -226,7 +226,7 @@ Os arquivos `*-utils.js` têm só **funções puras** (contas e regras, sem mexe
 
 | Arquivo | Função principal |
 |---|---|
-| `style.css` | Base de todas as páginas: cores (tema escuro), tipografia, Dashboard e Dock (embaixo no celular, no topo no computador) |
+| `style.css` | Base de todas as páginas: cores (tema escuro), tipografia, Dashboard e Dock (atrás de um botão no celular, no topo no computador) |
 | `componentes.css` | Componentes compartilhados: botões, abas, formulários, folhas (bottom sheet), toast, selos |
 | `materias.css`, `trabalhos.css`, `notas.css`, `calendario.css`, `cronometro.css` | Visual específico de cada página |
 

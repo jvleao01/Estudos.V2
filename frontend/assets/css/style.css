@@ -11,7 +11,7 @@
   --danger: #ff6b6b;
   --ok: #2ec4b6;
   --radius: 16px;
-  --nav-h: 76px; /* espaço do Dock embaixo, no celular; no computador ele fica no topo (--topo-h) */
+  --nav-h: 76px; /* espaço do botão do Dock embaixo, no celular; no computador ele fica no topo (--topo-h) */
   --topo-h: 0px;
   color-scheme: dark;
 }
@@ -233,16 +233,16 @@ h1, h2, p { margin: 0; }
 }
 
 /* ---------- Dock (menu principal; crescimento dos ícones em dock.js) ---------- */
-/* Mesmo visual em toda tela: embaixo no celular (6 itens), no topo no computador (7). */
+/* Computador: sempre visível no topo. Celular: escondido; o botão .dock-botao (dock.js) o mostra logo acima dele. */
 .dock {
-  --dock-base: min(46px, calc((100vw - 100px) / 6)); /* encolhe só em celular muito estreito */
+  --dock-base: min(46px, calc((100vw - 88px) / 7)); /* encolhe só em celular muito estreito */
   position: fixed;
   left: 50%;
-  bottom: calc(10px + env(safe-area-inset-bottom));
+  bottom: calc(76px + env(safe-area-inset-bottom));
   z-index: 15;
   display: flex;
   align-items: flex-end;
-  gap: 8px;
+  gap: 6px;
   height: calc(var(--dock-base) + 18px);
   padding: 9px 10px;
   border-radius: 22px;
@@ -270,7 +270,6 @@ h1, h2, p { margin: 0; }
   -webkit-user-select: none;
   user-select: none;
 }
-.dock__item--computador { display: none; }
 .dock__tile {
   position: absolute;
   bottom: 0;
@@ -329,9 +328,66 @@ h1, h2, p { margin: 0; }
   .dock__item:hover .dock__nome { opacity: 1; transform: translate(-50%, 0); }
 }
 
+.dock-botao {
+  position: fixed;
+  left: 50%;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 15;
+  display: grid;
+  place-items: center;
+  width: 64px;
+  height: 52px;
+  margin-left: -32px;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  background: linear-gradient(180deg, #1c2a49 0%, #111b33 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 165, 255, 0.2),
+    inset 0 1px 0 rgba(200, 220, 255, 0.14),
+    0 12px 28px -8px rgba(0, 0, 0, 0.9),
+    0 0 26px -10px rgba(var(--accent-rgb), 0.6);
+  color: var(--text);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.dock-botao .icone { width: 24px; height: 24px; }
+.dock-botao path { transform-box: fill-box; transform-origin: center; transition: transform 200ms, opacity 120ms; }
+.dock-botao:active { filter: brightness(0.85); }
+.dock-botao:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+/* aberto: o ☰ vira ✕ */
+.dock-aberto .dock-botao path:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+.dock-aberto .dock-botao path:nth-child(2) { opacity: 0; }
+.dock-aberto .dock-botao path:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
+.dock-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 14;
+  background: rgba(2, 4, 10, 0.6);
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 200ms, visibility 0s linear 200ms;
+}
+.dock-aberto .dock-fundo { opacity: 1; visibility: visible; transition: opacity 200ms; }
+@media (max-width: 899px) {
+  .dock {
+    opacity: 0;
+    visibility: hidden; /* fechado: fora da ordem de foco e do leitor de tela */
+    transform: translateX(-50%) translateY(24px) scale(0.9);
+    transform-origin: 50% 100%;
+    transition: opacity 160ms, transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1), visibility 0s linear 240ms;
+  }
+  .dock-aberto .dock {
+    opacity: 1;
+    visibility: visible;
+    transform: translateX(-50%);
+    transition: opacity 160ms, transform 240ms cubic-bezier(0.2, 0.9, 0.3, 1.1), visibility 0s;
+  }
+}
+
 @media (min-width: 900px) {
+  .dock-botao, .dock-fundo { display: none; }
   .dock { --dock-base: 46px; top: 12px; bottom: auto; align-items: flex-start; gap: 10px; }
-  .dock__item--computador { display: block; }
   .dock__tile { top: 0; bottom: auto; transform-origin: 0 0; }
   .dock__item.ativo::after { top: auto; bottom: calc(100% + 2px); }
   .dock__nome { top: calc(100% + 12px); bottom: auto; }
