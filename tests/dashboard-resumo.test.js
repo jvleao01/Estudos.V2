@@ -7,7 +7,7 @@ const item = (valor, nota, concluido = true) => {
   seq += 1;
   return { id: seq, tipo: 'prova', titulo: `I${seq}`, data: '2026-11-01', valor, nota, simulado: false, concluido };
 };
-const materia = (nome, notaMinima, itens, notaTotal = 100) => ({ id: nome.length, nome, cor: '#fff', notaMinima, notaTotal, itens });
+const materia = (nome, notaMinima, itens, notaTotal = 100) => ({ id: nome.length, nome, cor: '#fff', icone: 'pi', notaMinima, notaTotal, itens });
 
 test('notasPorFalta: quem precisa de mais pontos no topo, aprovadas no fim', () => {
   const r = notasPorFalta([

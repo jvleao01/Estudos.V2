@@ -50,10 +50,9 @@ def db(banco_teste):
     """Conexão no banco de teste, com tabelas limpas a cada teste."""
     with banco_teste.cursor() as cur:
         cur.execute("USE `estudos_test`")
-        cur.execute("SET FOREIGN_KEY_CHECKS = 0")
-        for t in TABELAS:
-            cur.execute(f"TRUNCATE TABLE {t}")
-        cur.execute("SET FOREIGN_KEY_CHECKS = 1")
+        # DELETE em vez de TRUNCATE: com poucas linhas é muito mais rápido (TRUNCATE recria o arquivo da tabela).
+        for t in TABELAS:  # filhas antes de materias
+            cur.execute(f"DELETE FROM {t}")
     return banco_teste
 
 

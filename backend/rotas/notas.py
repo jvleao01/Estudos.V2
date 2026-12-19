@@ -22,10 +22,10 @@ ORDER BY i.data, i.tipo, i.id
 def listar():
     with get_conexao() as con, con.cursor() as cur:
         cur.execute(
-            "SELECT id, nome, cor, nota_minima, nota_total FROM materias WHERE status = 'cursando' ORDER BY nome"
+            "SELECT id, nome, cor, icone, nota_minima, nota_total FROM materias WHERE status = 'cursando' ORDER BY nome"
         )
         materias = [
-            {"id": m["id"], "nome": m["nome"], "cor": m["cor"],
+            {"id": m["id"], "nome": m["nome"], "cor": m["cor"], "icone": m["icone"],
              "notaMinima": pontos_json(m["nota_minima"]), "notaTotal": pontos_json(m["nota_total"]), "itens": []}
             for m in cur.fetchall()
         ]

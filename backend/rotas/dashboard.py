@@ -24,10 +24,10 @@ def dashboard():
     with get_conexao() as con, con.cursor() as cur:
         # Só matérias com tempo na semana (as outras ficam fora dos gráficos).
         cur.execute(
-            """SELECT m.id, m.nome, m.cor, SUM(s.minutos) AS minutosSemana
+            """SELECT m.id, m.nome, m.cor, m.icone, SUM(s.minutos) AS minutosSemana
                FROM sessoes_estudo s JOIN materias m ON m.id = s.materia_id
                WHERE DATE(s.inicio) BETWEEN %s AND %s
-               GROUP BY m.id, m.nome, m.cor
+               GROUP BY m.id, m.nome, m.cor, m.icone
                ORDER BY m.nome""",
             periodo,
         )
@@ -43,7 +43,7 @@ def dashboard():
 
         # Provas pendentes a partir do início da semana; o navegador filtra "de hoje em diante".
         cur.execute(
-            """SELECT p.materia_id, p.titulo, p.data, m.nome, m.cor
+            """SELECT p.materia_id, p.titulo, p.data, m.nome, m.cor, m.icone
                FROM provas p JOIN materias m ON m.id = p.materia_id
                WHERE NOT p.concluido AND p.data >= %s
                ORDER BY p.data, p.id""",
@@ -51,7 +51,7 @@ def dashboard():
         )
         provas = [
             {"materiaId": p["materia_id"], "titulo": p["titulo"], "data": p["data"].isoformat(),
-             "materia": {"nome": p["nome"], "cor": p["cor"]}}
+             "materia": {"nome": p["nome"], "cor": p["cor"], "icone": p["icone"]}}
             for p in cur.fetchall()
         ]
 

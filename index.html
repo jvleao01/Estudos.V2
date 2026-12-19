@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1117">
+  <meta name="theme-color" content="#050810">
   <title>Estudos · Dashboard</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -24,6 +24,12 @@
         <strong id="total-semana">—</strong>
       </div>
     </header>
+
+    <a href="https://portal.siaaluno.com.br/sianet/Logon" class="atalho-faculdade" target="_blank" rel="noopener" data-faculdade>
+      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9.5 12 5l10 4.5L12 14z"/><path d="M6 11.5V17c2 1.6 4 2.2 6 2.2s4-.6 6-2.2v-5.5M22 9.5V15"/></svg>
+      <span>Abrir Faculdade</span>
+      <svg class="icone atalho-faculdade__seta" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9"/></svg>
+    </a>
 
     <section class="card card--largo" aria-labelledby="t-materias">
       <div class="card__head">
@@ -84,34 +90,34 @@
     </section>
   </main>
 
-  <nav class="bottom-nav" aria-label="Navegação principal">
-    <a href="index.html" class="bottom-nav__item ativo" aria-current="page">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg>
-      <span>Início</span>
+  <nav class="dock" aria-label="Navegação principal">
+    <a href="index.html" class="dock__item ativo" aria-current="page">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/></svg></span>
+      <span class="dock__nome">Início</span>
     </a>
-    <a href="frontend/pages/materias.html" class="bottom-nav__item">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      <span>Matérias</span>
+    <a href="frontend/pages/materias.html" class="dock__item">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+      <span class="dock__nome">Matérias</span>
     </a>
-    <a href="frontend/pages/trabalhos.html" class="bottom-nav__item">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg>
-      <span>Trabalhos</span>
+    <a href="frontend/pages/trabalhos.html" class="dock__item">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
+      <span class="dock__nome">Trabalhos</span>
     </a>
-    <a href="frontend/pages/notas.html" class="bottom-nav__item">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/></svg>
-      <span>Notas</span>
+    <a href="frontend/pages/notas.html" class="dock__item dock__item--computador">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-8M2 20h20"/></svg></span>
+      <span class="dock__nome">Notas</span>
     </a>
-    <a href="frontend/pages/calendario.html" class="bottom-nav__item">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
-      <span>Calendário</span>
+    <a href="frontend/pages/calendario.html" class="dock__item">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg></span>
+      <span class="dock__nome">Calendário</span>
     </a>
-    <a href="frontend/pages/cronometro.html" class="bottom-nav__item">
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg>
-      <span>Cronômetro</span>
+    <a href="frontend/pages/cronometro.html" class="dock__item">
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M10 2h4"/></svg></span>
+      <span class="dock__nome">Cronômetro</span>
     </a>
-    <a href="https://portal.siaaluno.com.br/sianet/Logon" class="bottom-nav__item" target="_blank" rel="noopener" data-faculdade>
-      <svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
-      <span>Faculdade</span>
+    <a href="https://portal.siaaluno.com.br/sianet/Logon" class="dock__item dock__item--computador" target="_blank" rel="noopener" data-faculdade>
+      <span class="dock__tile"><svg class="icone" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg></span>
+      <span class="dock__nome">Faculdade</span>
     </a>
   </nav>
 
@@ -119,13 +125,15 @@
   <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
   <script src="frontend/assets/js/animacoes.js"></script>
   <script src="frontend/assets/js/api.js"></script>
+  <script src="frontend/assets/js/icones-materias.js"></script>
   <script src="frontend/assets/js/data.js"></script>
   <script src="frontend/assets/js/dashboard-utils.js"></script>
   <script src="frontend/assets/js/notas-utils.js"></script>
   <script src="frontend/assets/js/calendario-utils.js"></script>
   <script src="frontend/assets/js/dashboard-resumo.js"></script>
   <script src="frontend/assets/js/app.js"></script>
-  <script src="frontend/assets/js/menu.js"></script>
+  <script src="frontend/assets/js/dock-utils.js"></script>
+  <script src="frontend/assets/js/dock.js"></script>
   <script src="frontend/assets/js/universidade.js"></script>
 </body>
 </html>

@@ -30,7 +30,7 @@ Resumo da semana atual (segunda a domingo):
 
 ### Matérias
 - Abas **Cursando** e **Já cursadas** (agrupadas por semestre).
-- Cada matéria tem nome, semestre (`2026.2`), cor, **nota mínima** e **total de pontos**.
+- Cada matéria tem nome, semestre (`2026.2`), cor, ícone (computação, matemática, ciência...), **nota mínima** e **total de pontos**.
 - O card mostra horas estudadas, trabalhos (e quantos estão pendentes) e as datas das próximas provas.
 - Ações: editar, finalizar (move para "Já cursadas") e excluir.
 
@@ -60,8 +60,8 @@ Resumo da semana atual (segunda a domingo):
 - Atalho no menu: no computador abre o **portal do aluno**; no celular abre o app **Minha Wyden** na App Store.
 
 ### Menu
-- **Celular:** botão ☰ no canto superior esquerdo abre o menu lateral; fecha ao escolher uma página, no ✕, no fundo escuro ou com Esc.
-- **Computador:** menu lateral fixo, que se expande ao passar o mouse.
+- **Computador:** Dock flutuante no topo com todas as páginas; os ícones crescem perto do mouse.
+- **Celular:** Dock embaixo com Início, Matérias, Trabalhos, Calendário e Cronômetro. Notas abre pelo card do Início, que também tem o atalho da Faculdade.
 
 ---
 
@@ -69,7 +69,7 @@ Resumo da semana atual (segunda a domingo):
 
 | Camada | Tecnologia | Para quê |
 |---|---|---|
-| Frontend | **HTML, CSS e JavaScript puro** (sem framework) | Páginas, visual (tema escuro) e interação |
+| Frontend | **HTML, CSS e JavaScript puro** (sem framework) | Páginas, visual (tema azul-escuro) e interação |
 | Gráficos | **Chart.js** (via CDN) | Gráficos do Dashboard |
 | Animação | **AOS** (via CDN) | Efeito de entrada (fade-up) dos cards |
 | Fonte | **Inter** (Google Fonts) | Tipografia |
@@ -202,7 +202,9 @@ Os arquivos `*-utils.js` têm só **funções puras** (contas e regras, sem mexe
 |---|---|
 | `api.js` | `apiFetch()`: chama a API e transforma erros em mensagens em português |
 | `ui.js` | Componentes compartilhados: criar elementos, ícones, toast, menu de ações, diálogos e abas |
-| `menu.js` | Menu do celular: botão ☰, gaveta lateral e quando ela fecha |
+| `dock.js` | Dock: faz os ícones crescerem perto do mouse (só no computador) |
+| `dock-utils.js` | Contas do Dock: tamanho de cada ícone e a mola da animação |
+| `icones-materias.js` | Os 24 ícones de matéria e o selo colorido que aparece nas telas |
 | `animacoes.js` | Animação de entrada (fade-up) com AOS |
 | `universidade.js` | Atalho Faculdade: portal no computador, App Store no celular |
 | `app.js` | Monta o Dashboard: gráficos, provas, ranking e os cards Notas e Esta semana |
@@ -224,7 +226,7 @@ Os arquivos `*-utils.js` têm só **funções puras** (contas e regras, sem mexe
 
 | Arquivo | Função principal |
 |---|---|
-| `style.css` | Base de todas as páginas: cores (tema escuro), tipografia, Dashboard e menu (gaveta no celular, lateral no computador) |
+| `style.css` | Base de todas as páginas: cores (tema escuro), tipografia, Dashboard e Dock (embaixo no celular, no topo no computador) |
 | `componentes.css` | Componentes compartilhados: botões, abas, formulários, folhas (bottom sheet), toast, selos |
 | `materias.css`, `trabalhos.css`, `notas.css`, `calendario.css`, `cronometro.css` | Visual específico de cada página |
 
@@ -265,7 +267,7 @@ Banco `estudos` (MariaDB), criado por `backend/sql/bd.sql`:
 
 | Tabela | Guarda |
 |---|---|
-| `materias` | Nome, semestre, cor, situação (cursando/cursada), nota mínima e total de pontos |
+| `materias` | Nome, semestre, cor, ícone, situação (cursando/cursada), nota mínima e total de pontos |
 | `trabalhos` | Trabalhos de cada matéria: descrição, data de entrega, entregue, valor e nota |
 | `provas` | Provas e simulados: descrição, data, feita, valor, nota e se é simulado |
 | `sessoes_estudo` | Sessões do cronômetro: matéria, início e minutos |

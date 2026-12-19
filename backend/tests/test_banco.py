@@ -45,6 +45,13 @@ def test_bd_sql_pode_rodar_de_novo_sem_perder_dados(db):
         assert cur.fetchone()[0] == 1
 
 
+def test_materia_tem_icone_padrao_livro(db):
+    with db.cursor() as cur:
+        _materia(cur)
+        cur.execute("SELECT icone FROM materias")
+        assert cur.fetchone()[0] == "livro"
+
+
 def test_colunas_de_nota_existem(db):
     with db.cursor() as cur:
         mid = _materia(cur)

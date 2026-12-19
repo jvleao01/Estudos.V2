@@ -13,12 +13,20 @@ PALETA = [
     "#6c8cff", "#2ec4b6", "#f4a261", "#e76f9a", "#b388ff",
     "#e9c46a", "#4cc9f0", "#90be6d", "#ff7b54", "#a0a7b8",
 ]
+# Mesmos ids de frontend/assets/js/icones-materias.js (um teste compara as duas listas)
+ICONES = (
+    "codigo", "terminal", "chip", "banco", "rede", "robo", "seguranca", "arvore",
+    "soma", "integral", "pi", "grafico", "matriz", "geometria", "probabilidade",
+    "atomo", "quimica", "microscopio", "dna", "ima", "foguete",
+    "livro", "idiomas", "lampada",
+)
+ICONE_PADRAO = "livro"
 STATUS = ("cursando", "cursada")
 RE_SEMESTRE = re.compile(r"^\d{4}\.[12]$")
 RE_COR = re.compile(r"^#[0-9a-fA-F]{6}$")
 
 SQL_LISTA = """
-SELECT m.id, m.nome, m.semestre, m.cor, m.status, m.nota_minima, m.nota_total,
+SELECT m.id, m.nome, m.semestre, m.cor, m.icone, m.status, m.nota_minima, m.nota_total,
        COALESCE((SELECT SUM(s.minutos) FROM sessoes_estudo s WHERE s.materia_id = m.id), 0) AS minutosTotais,
        (SELECT COUNT(*) FROM trabalhos t WHERE t.materia_id = m.id) AS trabalhos,
        (SELECT COUNT(*) FROM trabalhos t WHERE t.materia_id = m.id AND NOT t.concluido) AS trabalhosPendentes
@@ -59,6 +67,11 @@ def validar(dados, parcial=False):
         if not isinstance(cor, str) or not RE_COR.match(cor):
             raise ErroValidacao("Cor inválida. Use o formato #rrggbb.")
         limpo["cor"] = cor.lower()
+    icone = dados.get("icone")
+    if icone is not None:
+        if not isinstance(icone, str) or icone not in ICONES:
+            raise ErroValidacao("Ícone inválido.")
+        limpo["icone"] = icone
     return limpo
 
 
@@ -137,9 +150,10 @@ def criar():
         if "cor" not in dados:
             dados["cor"] = proxima_cor(cur)
         cur.execute(
-            "INSERT INTO materias (nome, semestre, cor, status, nota_minima, nota_total) "
-            "VALUES (%s, %s, %s, %s, %s, %s)",
-            (dados["nome"], dados["semestre"], dados["cor"], dados["status"],
+            "INSERT INTO materias (nome, semestre, cor, icone, status, nota_minima, nota_total) "
+            "VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (dados["nome"], dados["semestre"], dados["cor"],
+             dados.get("icone", ICONE_PADRAO), dados["status"],
              dados["nota_minima"], dados["nota_total"]),
         )
         return jsonify(buscar_uma(cur, cur.lastrowid)), 201

@@ -61,6 +61,7 @@
     const r = resumoMateria(m);
     const filhos = [
       el('div', { class: 'nota-card__topo' },
+        seloMateria(m),
         el('h3', { class: 'nota-card__nome' }, m.nome),
         r.configurada ? el('span', { class: 'nota-card__min' }, `mínimo ${pts(m.notaMinima)} / ${pts(m.notaTotal)}`) : null),
     ];

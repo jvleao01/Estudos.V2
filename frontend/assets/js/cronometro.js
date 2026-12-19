@@ -160,7 +160,7 @@
     e.returnValue = '';
   });
   // O iPhone ignora o beforeunload: a própria barra de navegação pergunta antes de sair.
-  document.querySelectorAll('.bottom-nav a').forEach((a) => {
+  document.querySelectorAll('.dock a').forEach((a) => {
     if (a.getAttribute('href') === '#') return;
     a.addEventListener('click', async (e) => {
       if (!emSessao()) return;

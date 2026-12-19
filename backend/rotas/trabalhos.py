@@ -8,7 +8,7 @@ bp = Blueprint("trabalhos", __name__, url_prefix="/api/trabalhos")
 
 # Pendentes primeiro, do prazo mais próximo (atrasados no topo); depois os entregues, do mais recente.
 SQL_LISTA = """
-SELECT t.id, t.materia_id, m.nome AS materia_nome, m.cor AS materia_cor, t.titulo, t.entrega, t.concluido, t.valor, t.nota
+SELECT t.id, t.materia_id, m.nome AS materia_nome, m.cor AS materia_cor, m.icone AS materia_icone, t.titulo, t.entrega, t.concluido, t.valor, t.nota
 FROM trabalhos t JOIN materias m ON m.id = t.materia_id
 {where}
 ORDER BY t.concluido,
@@ -22,7 +22,8 @@ def formatar(linha):
     return {
         "id": linha["id"],
         "materiaId": linha["materia_id"],
-        "materia": {"nome": linha["materia_nome"], "cor": linha["materia_cor"]},
+        "materia": {"nome": linha["materia_nome"], "cor": linha["materia_cor"],
+                    "icone": linha["materia_icone"]},
         "titulo": linha["titulo"],
         "entrega": linha["entrega"].isoformat(),
         "concluido": bool(linha["concluido"]),

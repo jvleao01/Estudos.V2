@@ -46,7 +46,7 @@ def test_formato_e_ordem(client):
                   "valor": 20.0, "nota": None, "simulado": False, "concluido": False}
     assert isinstance(ma["itens"][0]["valor"], float)
     assert ma["itens"][0]["id"] == p["id"]
-    assert dados[1] == {"id": b, "nome": "B", "cor": "#6c8cff", "notaMinima": 60.0, "notaTotal": 100.0, "itens": []}
+    assert dados[1] == {"id": b, "nome": "B", "cor": "#6c8cff", "icone": "livro", "notaMinima": 60.0, "notaTotal": 100.0, "itens": []}
 
 
 def test_inclui_pendentes_e_concluidos(client):

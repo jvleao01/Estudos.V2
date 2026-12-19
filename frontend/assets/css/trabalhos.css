@@ -10,8 +10,8 @@
   border-radius: var(--radius);
   box-shadow: inset 5px 0 0 var(--cor);
 }
-.item__topo { display: flex; align-items: flex-start; gap: 8px; }
-.item__titulo { flex: 1; min-width: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
+.item__topo { display: flex; align-items: center; gap: 10px; }
+.item__titulo { margin: 0; flex: 1; min-width: 0; font-size: 16px; font-weight: 600; overflow-wrap: anywhere; }
 .item__linha { margin-top: 4px; color: var(--muted); font-size: 14px; overflow-wrap: anywhere; }
 .item__nota { margin-top: 4px; font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; }
 .item__rodape { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }

@@ -19,7 +19,7 @@
     for (const m of materias) {
       const resumo = resumoMateria(m);
       if (!resumo.configurada) { semValores += 1; continue; }
-      linhas.push({ id: m.id, nome: m.nome, cor: m.cor, notaMinima: m.notaMinima, resumo });
+      linhas.push({ id: m.id, nome: m.nome, cor: m.cor, icone: m.icone, notaMinima: m.notaMinima, resumo });
     }
     linhas.sort((a, b) => b.resumo.falta - a.resumo.falta || a.nome.localeCompare(b.nome, 'pt-BR'));
     return { linhas, semValores };

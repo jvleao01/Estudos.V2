@@ -41,6 +41,9 @@ def test_cursada_sem_cor_recebe_cor_da_paleta_nao_usada(client):
         {"semestre": "2026.3"},
         {"semestre": "26.1"},
         {"cor": "red"},
+        {"icone": "naoexiste"},
+        {"icone": 3},
+        {"icone": ["livro"]},
         {"status": "aprovada"},
     ],
 )
@@ -48,6 +51,17 @@ def test_validacao_400(client, campos):
     r = criar(client, **campos)
     assert r.status_code == 400
     assert r.get_json()["erro"]
+
+
+def test_icone_padrao_criar_e_editar(client):
+    assert criar(client).get_json()["icone"] == "livro"
+    m = criar(client, nome="Redes", icone="rede").get_json()
+    assert m["icone"] == "rede"
+    r = client.patch(f"{URL}/{m['id']}", json={"nome": "Redes II"})
+    assert r.get_json()["icone"] == "rede"  # sem icone no PATCH, mantém o gravado
+    r = client.patch(f"{URL}/{m['id']}", json={"icone": "chip"})
+    assert r.get_json()["icone"] == "chip"
+    assert client.patch(f"{URL}/{m['id']}", json={"icone": "x"}).status_code == 400
 
 
 def test_corpo_invalido_400(client):

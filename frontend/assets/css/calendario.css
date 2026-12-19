@@ -58,7 +58,7 @@
 .cal-celula:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .cal-celula__num { font-size: 14px; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1; }
 .cal-celula.hoje { border-color: var(--accent); }
-.cal-celula.selecionado { background: rgba(108, 140, 255, 0.16); }
+.cal-celula.selecionado { background: rgba(var(--accent-rgb), 0.16); }
 .cal-celula.feriado { background: rgba(233, 196, 106, 0.1); }
 .cal-celula.feriado .cal-celula__num { color: #e9c46a; font-weight: 700; }
 .cal-celula.feriado.selecionado { background: rgba(233, 196, 106, 0.22); }

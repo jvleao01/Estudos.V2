@@ -22,7 +22,7 @@ def test_criar_e_listar(client):
     assert r.status_code == 201
     p = r.get_json()
     assert (p["materiaId"], p["titulo"], p["data"], p["concluido"]) == (mid, "P2", "2026-12-01", False)
-    assert p["materia"] == {"nome": "Cálculo", "cor": "#6c8cff"}
+    assert p["materia"] == {"nome": "Cálculo", "cor": "#6c8cff", "icone": "livro"}
     assert "entrega" not in p
     assert client.get(URL).get_json() == [p]
 

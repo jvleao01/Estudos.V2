@@ -1,30 +1,44 @@
 :root {
-  --bg: #0f1117;
-  --surface: #181b24;
-  --surface-2: #222632;
-  --borda: #2a2f3d;
-  --text: #e8eaf0;
-  --muted: #8b90a0;
-  --accent: #6c8cff;
+  --bg: #050810;
+  --surface: #0b1220;
+  --surface-2: #14203a;
+  --borda: #1c2a45;
+  --text: #e6edfb;
+  --muted: #8a9bbd;
+  --accent: #4d8dff;
+  --accent-rgb: 77, 141, 255;
+  --sobre-cor: #050810; /* texto e ícones sobre fundos coloridos */
   --danger: #ff6b6b;
   --ok: #2ec4b6;
   --radius: 16px;
-  --nav-h: 0px; /* sem barra embaixo: no celular o menu é uma gaveta (☰), no computador fica na lateral */
+  --nav-h: 76px; /* espaço do Dock embaixo, no celular; no computador ele fica no topo (--topo-h) */
+  --topo-h: 0px;
   color-scheme: dark;
 }
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { -webkit-text-size-adjust: 100%; }
+html { -webkit-text-size-adjust: 100%; background: var(--bg); }
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-size: 15px;
   line-height: 1.45;
   -webkit-font-smoothing: antialiased;
+}
+
+/* brilho azul no topo, parado atrás do conteúdo */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(900px 480px at 50% -160px, rgba(46, 104, 255, 0.26), transparent 70%),
+    radial-gradient(700px 500px at 100% 100%, rgba(24, 62, 170, 0.14), transparent 70%);
+  pointer-events: none;
 }
 
 h1, h2, p { margin: 0; }
@@ -47,7 +61,7 @@ h1, h2, p { margin: 0; }
   gap: 14px;
   max-width: 1100px;
   margin: 0 auto;
-  padding: 20px 16px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
+  padding: calc(var(--topo-h) + 20px) 16px calc(var(--nav-h) + 24px + env(safe-area-inset-bottom));
 }
 
 .topo {
@@ -74,7 +88,7 @@ h1, h2, p { margin: 0; }
 /* ---------- Cards ---------- */
 .card {
   min-width: 0;
-  background: var(--surface);
+  background: linear-gradient(180deg, #0f1a30 0%, var(--surface) 120px);
   border: 1px solid var(--borda);
   border-radius: var(--radius);
   padding: 16px;
@@ -117,8 +131,7 @@ h1, h2, p { margin: 0; }
   border-top: 1px solid var(--borda);
 }
 .dash-nota:first-child { border-top: 0; padding-top: 0; }
-.dash-nota__nome { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.dash-nota__nome .ponto { flex-shrink: 0; }
+.dash-nota__nome { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
 .dash-nota__barra { height: 6px; border-radius: 99px; background: var(--surface-2); overflow: hidden; }
 .dash-nota__barra span { display: block; height: 100%; border-radius: inherit; background: var(--cor, var(--accent)); }
 .dash-nota__pontos { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; text-align: right; }
@@ -202,8 +215,8 @@ h1, h2, p { margin: 0; }
   font-weight: 700;
   color: var(--muted);
 }
-.ranking__item:first-child .ranking__pos { background: var(--accent); color: #0f1117; }
-.ranking__nome { font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ranking__item:first-child .ranking__pos { background: var(--accent); color: var(--sobre-cor); }
+.ranking__nome { display: flex; align-items: center; gap: 8px; min-width: 0; font-weight: 500; }
 .ranking__tempo { font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .ranking__barra {
   grid-column: 2 / 4;
@@ -219,170 +232,172 @@ h1, h2, p { margin: 0; }
   background: var(--cor, var(--accent));
 }
 
-/* ---------- Navegação inferior ---------- */
-.bottom-nav {
+/* ---------- Dock (menu principal; crescimento dos ícones em dock.js) ---------- */
+/* Celular: barra flutuante embaixo, com 5 itens e o nome sempre visível. */
+.dock {
   position: fixed;
-  inset: auto 0 0 0;
-  z-index: 10;
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-  height: calc(var(--nav-h) + env(safe-area-inset-bottom));
-  padding-bottom: env(safe-area-inset-bottom);
-  background: rgba(24, 27, 36, 0.92);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border-top: 1px solid var(--borda);
-}
-.bottom-nav__item {
+  left: 50%;
+  bottom: calc(10px + env(safe-area-inset-bottom));
+  z-index: 15;
   display: flex;
+  width: min(460px, calc(100% - 20px));
+  height: 66px;
+  padding: 0 6px;
+  border-radius: 22px;
+  background: rgba(11, 19, 36, 0.78);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 165, 255, 0.14),
+    inset 0 1px 0 rgba(190, 215, 255, 0.1),
+    0 18px 40px -14px rgba(0, 0, 0, 0.9),
+    0 0 30px -14px rgba(77, 141, 255, 0.55);
+  backdrop-filter: blur(20px) saturate(1.6);
+  -webkit-backdrop-filter: blur(20px) saturate(1.6);
+  transform: translateX(-50%);
+}
+.dock__item {
+  position: relative;
+  display: flex;
+  flex: 1 1 0;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 4px;
+  gap: 3px;
   min-width: 0;
   color: var(--muted);
   text-decoration: none;
-  font-size: 10px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  outline: none;
   -webkit-tap-highlight-color: transparent;
 }
-.bottom-nav__item span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bottom-nav__item.ativo { color: var(--accent); }
-.bottom-nav__item:focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 8px; }
-
-/* ---------- Celular: menu em gaveta lateral, aberto pelo botão ☰ (menu.js) ---------- */
-@media (max-width: 899px) {
-  .bottom-nav {
-    inset: 0 auto 0 0;
-    z-index: 40;
-    display: flex;
-    flex-direction: column;
-    gap: 4px;
-    width: min(280px, 82vw);
-    height: auto;
-    padding: calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom));
-    overflow-y: auto;
-    background: var(--surface);
-    border-top: 0;
-    border-right: 1px solid var(--borda);
-    box-shadow: 12px 0 40px rgba(0, 0, 0, 0.5);
-    transform: translateX(-100%);
-    visibility: hidden; /* fechado: fora da ordem de foco e do leitor de tela */
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s linear 220ms;
-  }
-  body.menu-aberto .bottom-nav {
-    transform: none;
-    visibility: visible;
-    transition: transform 220ms cubic-bezier(0.2, 0.8, 0.2, 1), visibility 0s;
-  }
-  body.menu-aberto { overflow: hidden; }
-  .bottom-nav__item {
-    flex: none;
-    flex-direction: row;
-    justify-content: flex-start;
-    gap: 14px;
-    min-height: 48px;
-    padding: 0 14px;
-    border-radius: 12px;
-    font-size: 15px;
-    font-weight: 600;
-    letter-spacing: 0;
-  }
-  .bottom-nav__item .icone { width: 22px; height: 22px; flex-shrink: 0; }
-  .bottom-nav__item.ativo { background: rgba(108, 140, 255, 0.16); }
-  .bottom-nav__item:active { background: var(--surface-2); }
-
-  .menu-botao, .menu-fechar {
-    display: grid;
-    place-items: center;
-    width: 44px;
-    height: 44px;
-    padding: 0;
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    background: rgba(24, 27, 36, 0.88);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    color: var(--text);
-    cursor: pointer;
-    -webkit-tap-highlight-color: transparent;
-  }
-  .menu-botao { position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 12px; z-index: 30; }
-  .menu-fechar { flex: none; align-self: flex-end; margin-bottom: 8px; background: none; }
-  .menu-botao:focus-visible, .menu-fechar:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-  .menu-botao .icone, .menu-fechar .icone { width: 22px; height: 22px; }
-
-  .menu-fundo {
-    position: fixed;
-    inset: 0;
-    z-index: 35;
-    background: rgba(5, 6, 10, 0.6);
-    opacity: 0;
-    visibility: hidden;
-    transition: opacity 220ms, visibility 0s linear 220ms;
-  }
-  body.menu-aberto .menu-fundo { opacity: 1; visibility: visible; transition: opacity 220ms; }
-
-  /* o título de cada página não fica embaixo do ☰ */
-  .topo { min-height: 44px; padding-left: 56px; }
+.dock__item--computador { display: none; }
+.dock__tile {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 30px;
+  border-radius: 12px;
+  transition: background 160ms, transform 120ms;
 }
+.dock__tile .icone { width: 21px; height: 21px; }
+.dock__nome { max-width: 100%; font-size: 10.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
+.dock__item.ativo { color: var(--text); }
+.dock__item.ativo .dock__tile { background: rgba(var(--accent-rgb), 0.22); color: var(--accent); }
+.dock__item:active .dock__tile { transform: scale(0.92); }
+.dock__item:focus-visible .dock__tile { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+@media (max-width: 359px) { .dock__nome { font-size: 9px; } }
+
+/* Computador: no topo, 7 ícones, nome só no item apontado. */
 @media (min-width: 900px) {
-  .menu-botao, .menu-fechar, .menu-fundo { display: none; }
+  .dock {
+    --dock-base: 46px;
+    --dock-vao: 10px;
+    top: 12px;
+    bottom: auto;
+    gap: var(--dock-vao);
+    align-items: flex-start;
+    width: auto;
+    height: 64px;
+    padding: 8px 10px;
+  }
+  .dock__item, .dock__item--computador {
+    display: block;
+    flex: none;
+    width: var(--tamanho, var(--dock-base));
+    height: var(--tamanho, var(--dock-base));
+    color: #c9d7f2;
+  }
+  .dock__tile {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--dock-base);
+    height: var(--dock-base);
+    border-radius: 13px;
+    background: linear-gradient(180deg, #1c2a49 0%, #111b33 100%);
+    box-shadow:
+      inset 0 0 0 1px rgba(120, 165, 255, 0.14),
+      inset 0 1px 0 rgba(200, 220, 255, 0.14),
+      0 4px 10px -4px rgba(0, 0, 0, 0.8);
+    transform: scale(var(--escala, 1));
+    transform-origin: 0 0;
+    transition: background 160ms, color 160ms;
+  }
+  .dock__item:hover .dock__tile { color: #fff; }
+  .dock__item:active .dock__tile { transform: scale(var(--escala, 1)); filter: brightness(0.8); }
+  .dock__item.ativo .dock__tile { background: linear-gradient(180deg, #3f7dff 0%, #1f4fc4 100%); color: #fff; }
+  .dock__item.ativo::after {
+    content: "";
+    position: absolute;
+    bottom: calc(100% + 2px);
+    left: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  .dock__nome {
+    position: absolute;
+    top: calc(100% + 12px);
+    left: 50%;
+    max-width: none;
+    padding: 7px 10px;
+    border-radius: 8px;
+    background: var(--surface-2);
+    box-shadow: inset 0 0 0 1px var(--borda), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate(-50%, -4px);
+    transition: opacity 160ms, transform 160ms;
+  }
+  .dock__item:hover .dock__nome, .dock__item:focus-visible .dock__nome { opacity: 1; transform: translate(-50%, 0); }
 }
+
+/* ---------- Atalho da Faculdade (só onde ela não aparece no Dock) ---------- */
+.atalho-faculdade {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 0 16px;
+  border: 1px solid var(--borda);
+  border-radius: var(--radius);
+  background: linear-gradient(100deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.05));
+  color: var(--text);
+  font-weight: 600;
+  text-decoration: none;
+}
+.atalho-faculdade .icone { color: var(--accent); }
+.atalho-faculdade .atalho-faculdade__seta { width: 17px; height: 17px; margin-left: auto; color: var(--muted); }
+.atalho-faculdade:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+/* ---------- Ícone da matéria, na cor dela ---------- */
+.selo-materia {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--cor) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--cor) 28%, transparent);
+  color: var(--cor);
+}
+.selo-materia .icone { width: 19px; height: 19px; }
+.selo-materia--mini { width: 24px; height: 24px; border-radius: 7px; }
+.selo-materia--mini .icone { width: 14px; height: 14px; }
+.texto-corta { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 
 /* ---------- Desktop ---------- */
 @media (min-width: 900px) {
-  /* Menu lateral: recolhido só com ícones; abre por cima do conteúdo (hover ou foco do teclado). */
-  /* --nav-h: 0 porque no computador não há barra embaixo (o espaço reservado para ela some) */
-  :root { --lateral: 76px; --lateral-aberta: 228px; --nav-h: 0px; }
-  body { padding-left: var(--lateral); }
-  .bottom-nav {
-    inset: 0 auto 0 0;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    width: var(--lateral);
-    height: 100vh;
-    height: 100dvh;
-    padding: 20px 12px;
-    overflow: hidden;
-    border-top: 0;
-    border-right: 1px solid rgba(255, 255, 255, 0.08);
-    /* vidro: fundo translúcido + desfoque do que está atrás + brilho sutil na borda */
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.07), rgba(255, 255, 255, 0.02)), rgba(24, 27, 36, 0.5);
-    backdrop-filter: blur(20px) saturate(160%);
-    -webkit-backdrop-filter: blur(20px) saturate(160%);
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04);
-    transition: width 200ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 200ms;
-  }
-  .bottom-nav:hover, .bottom-nav:focus-within {
-    width: var(--lateral-aberta);
-    box-shadow: inset -1px 0 0 rgba(255, 255, 255, 0.04), 12px 0 40px rgba(0, 0, 0, 0.45);
-  }
-  .bottom-nav__item {
-    flex-direction: row;
-    justify-content: flex-start;
-    flex: none;
-    gap: 16px;
-    height: 48px;
-    padding: 0 15px;
-    border-radius: 12px;
-    font-size: 14px;
-    font-weight: 600;
-    white-space: nowrap;
-    transition: background 150ms, color 150ms;
-  }
-  .bottom-nav__item .icone { width: 22px; height: 22px; flex-shrink: 0; }
-  .bottom-nav__item span { opacity: 0; transition: opacity 150ms; }
-  .bottom-nav:hover .bottom-nav__item span, .bottom-nav:focus-within .bottom-nav__item span { opacity: 1; }
-  .bottom-nav__item:hover { background: rgba(255, 255, 255, 0.06); color: var(--text); }
-  .bottom-nav__item.ativo { background: rgba(108, 140, 255, 0.16); }
-
+  :root { --nav-h: 0px; --topo-h: 84px; }
+  .atalho-faculdade { display: none; }
   .dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;
-    padding-top: 32px;
   }
   .topo, .card--largo { grid-column: 1 / -1; }
   .grafico { height: 260px; }

@@ -1,5 +1,5 @@
 /* Renderização do Dashboard. Depende de: Chart.js, AOS (opcional), animacoes.js, api.js, data.js, dashboard-utils.js,
-   notas-utils.js, calendario-utils.js, dashboard-resumo.js (cards Notas e Esta semana) */
+   icones-materias.js, notas-utils.js, calendario-utils.js, dashboard-resumo.js (cards Notas e Esta semana) */
 (function () {
   const MESES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
   const MSG_VAZIO = 'Nenhum estudo registrado nesta semana';
@@ -151,7 +151,7 @@
     const proximas = proximasProvas(provas, materias, new Date());
     if (proximas.length === 0) return mostrarVazio(lista, 'Nenhuma prova próxima');
     lista.replaceChildren(...proximas.map((p) => {
-      const cor = p.materia ? p.materia.cor : css('--accent');
+      const materia = p.materia || { cor: css('--accent') };
       return el('li', { class: `prova${p.urgente ? ' urgente' : ''}` },
         el('div', { class: 'prova__data' },
           el('span', { class: 'prova__dia' }, String(p.data.getDate()).padStart(2, '0')),
@@ -159,7 +159,7 @@
         el('div', { class: 'prova__info' },
           el('p', { class: 'prova__titulo' }, p.titulo),
           el('p', { class: 'prova__materia' },
-            el('span', { class: 'ponto', style: `--cor:${cor}` }),
+            seloMateria(materia, 'selo-materia--mini'),
             p.materia ? p.materia.nome : 'Sem matéria')),
         el('span', { class: 'prova__faltam' }, rotuloDias(p.diasRestantes)));
     }));
@@ -171,7 +171,7 @@
     const max = ranking[0].minutosSemana;
     lista.replaceChildren(...ranking.map((m, i) => el('li', { class: 'ranking__item' },
       el('span', { class: 'ranking__pos' }, `${i + 1}º`),
-      el('span', { class: 'ranking__nome' }, m.nome),
+      el('span', { class: 'ranking__nome' }, seloMateria(m, 'selo-materia--mini'), el('span', { class: 'texto-corta' }, m.nome)),
       el('span', { class: 'ranking__tempo' }, formatMinutos(m.minutosSemana)),
       el('div', { class: 'ranking__barra' },
         el('span', { style: `--cor:${m.cor};width:${(m.minutosSemana / max) * 100}%` })))));
@@ -206,7 +206,7 @@
       const sit = textoSituacao(r);
       const pct = l.notaMinima > 0 ? Math.min(100, Math.round((r.final / l.notaMinima) * 100)) : 100;
       return el('li', { class: 'dash-nota' },
-        el('span', { class: 'dash-nota__nome' }, el('span', { class: 'ponto', style: `--cor:${l.cor}` }), l.nome),
+        el('span', { class: 'dash-nota__nome' }, seloMateria(l, 'selo-materia--mini'), el('span', { class: 'texto-corta' }, l.nome)),
         el('span', { class: `dash-selo dash-selo--${sit.classe}` }, sit.texto),
         el('span', {
           class: 'dash-nota__barra', role: 'progressbar', 'aria-label': `${l.nome}: progresso até o mínimo`,

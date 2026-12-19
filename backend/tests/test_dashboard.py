@@ -43,8 +43,8 @@ def test_minutos_por_materia_e_dia(client):
     sessao(client, a, "2026-11-08T12:00:00", 50)   # domingo anterior: fora
     d = dashboard(client).get_json()
     assert d["materias"] == [
-        {"id": a, "nome": "Álgebra", "cor": "#111111", "minutosSemana": 50},
-        {"id": b, "nome": "Biologia", "cor": "#222222", "minutosSemana": 10},
+        {"id": a, "nome": "Álgebra", "cor": "#111111", "icone": "livro", "minutosSemana": 50},
+        {"id": b, "nome": "Biologia", "cor": "#222222", "icone": "livro", "minutosSemana": 10},
     ]
     assert [p["minutos"] for p in d["porDia"]] == [30, 0, 20, 0, 0, 0, 10]
 
@@ -63,8 +63,8 @@ def test_provas_pendentes_com_materia(client):
     prova(client, a, "Feita", "2026-11-13", feita=True)
     prova(client, a, "Antiga", "2026-11-01")
     assert dashboard(client).get_json()["provas"] == [
-        {"materiaId": a, "titulo": "P2", "data": "2026-11-12", "materia": {"nome": "Álgebra", "cor": "#111111"}},
-        {"materiaId": a, "titulo": "P3", "data": "2026-11-20", "materia": {"nome": "Álgebra", "cor": "#111111"}},
+        {"materiaId": a, "titulo": "P2", "data": "2026-11-12", "materia": {"nome": "Álgebra", "cor": "#111111", "icone": "livro"}},
+        {"materiaId": a, "titulo": "P3", "data": "2026-11-20", "materia": {"nome": "Álgebra", "cor": "#111111", "icone": "livro"}},
     ]
 
 

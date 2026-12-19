@@ -1,4 +1,5 @@
-/* Página Matérias. Depende de: ui.js, dashboard-utils.js (formatMinutos), materias-utils.js, api.js */
+/* Página Matérias. Depende de: ui.js, dashboard-utils.js (formatMinutos), materias-utils.js, api.js,
+   icones-materias.js */
 (function () {
   // Mesma paleta de backend/rotas/materias.py
   const PALETA = ['#6c8cff', '#2ec4b6', '#f4a261', '#e76f9a', '#b388ff',
@@ -19,6 +20,7 @@
       : el('span', {}, 'Sem provas marcadas');
     return el('li', { class: 'mat-card', style: `--cor:${m.cor}` },
       el('div', { class: 'mat-card__topo' },
+        seloMateria(m),
         el('h3', { class: 'mat-card__nome' }, m.nome),
         el('span', { class: 'chip-semestre' }, m.semestre),
         menu(m.nome, m, [
@@ -36,7 +38,7 @@
     return el('div', {}, ...agruparPorSemestre(materias).map((g) => el('section', { class: 'grupo' },
       el('h3', { class: 'grupo__titulo' }, `Semestre ${g.semestre}`),
       el('ul', { class: 'grupo__lista' }, ...g.materias.map((m) => el('li', { class: 'cursada' },
-        el('span', { class: 'ponto', style: `--cor:${m.cor}` }),
+        seloMateria(m),
         el('span', { class: 'cursada__nome' }, m.nome),
         menu(m.nome, m, [
           { texto: 'Editar', icone: 'editar', fn: abrirForm },
@@ -120,6 +122,25 @@
     $('cores').replaceChildren(...opcoes);
   }
 
+  function montarIcones(atual) {
+    const mostrarNome = (id) => { $('icone-nome').textContent = ICONES_MATERIA[id].nome; };
+    $('icones').replaceChildren(...GRUPOS_ICONES.map((g) => el('div', { class: 'icones__grupo', role: 'group', 'aria-label': g.nome },
+      el('span', { class: 'icones__titulo', 'aria-hidden': 'true' }, g.nome),
+      el('div', { class: 'icones__lista' }, ...g.icones.map((id) => el('label', { class: 'icone-opcao', title: ICONES_MATERIA[id].nome },
+        el('input', {
+          type: 'radio', name: 'icone', value: id, checked: id === atual,
+          'aria-label': ICONES_MATERIA[id].nome, onchange: () => mostrarNome(id),
+        }),
+        el('span', { class: 'icone-opcao__amostra' }, iconeMateria(id))))))));
+    mostrarNome(atual);
+  }
+
+  // Os ícones do formulário usam a cor escolhida logo acima.
+  function pintarIcones() {
+    const cor = $('form-materia').querySelector('input[name="cor"]:checked');
+    $('icones').style.setProperty('--cor', cor && cor.value !== 'auto' ? cor.value : 'var(--accent)');
+  }
+
   function abrirForm(materia = null) {
     estado.editando = materia;
     const form = $('form-materia');
@@ -136,6 +157,8 @@
     form.querySelector(`input[name="status"][value="${materia ? materia.status : statusNovo}"]`).checked = true;
     const permitirAuto = !materia && statusNovo === 'cursada';
     montarCores(materia ? materia.cor : (permitirAuto ? 'auto' : proximaCorLivre()), permitirAuto);
+    montarIcones(idIcone(materia && materia.icone));
+    pintarIcones();
     $('dlg-form').showModal();
     form.nome.focus();
   }
@@ -164,6 +187,7 @@
     const dados = { nome, semestre, status: form.querySelector('input[name="status"]:checked').value, notaMinima, notaTotal };
     const cor = form.querySelector('input[name="cor"]:checked');
     if (cor && cor.value !== 'auto') dados.cor = cor.value;
+    dados.icone = form.querySelector('input[name="icone"]:checked').value;
 
     const botao = $('btn-salvar');
     botao.disabled = true;
@@ -216,6 +240,8 @@
   // ---------- início ----------
   ligarAbas(['cursando', 'cursadas'], irPara);
   ligarDialogs();
+  // 'input' cobre tanto as cores prontas quanto o seletor de cor livre
+  $('cores').addEventListener('input', pintarIcones);
   $('btn-adicionar').addEventListener('click', () => abrirForm());
   $('semestre-label').textContent = `Semestre ${semestreAtual(new Date())}`;
   estado.aba = location.hash === '#cursadas' ? 'cursadas' : 'cursando';

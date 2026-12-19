@@ -44,6 +44,7 @@
 
   function topo(item) {
     return el('div', { class: 'item__topo' },
+      seloMateria(item.materia),
       el('h3', { class: 'item__titulo' }, item.titulo,
         item.simulado ? el('span', { class: 'etiqueta' }, 'Simulado') : null),
       menu(item.titulo, item, acoesMenu(item.concluido)));
