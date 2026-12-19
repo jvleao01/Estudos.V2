@@ -35,8 +35,8 @@ def create_app():
     app.register_blueprint(calendario_bp)
 
     @app.errorhandler(BancoIndisponivel)
-    def banco_indisponivel(_e):
-        return jsonify(erro="Banco de dados indisponível. Tente de novo em alguns segundos."), 503
+    def banco_indisponivel(e):
+        return jsonify(erro=str(e)), 503
 
     @app.errorhandler(psycopg.DataError)
     def dado_invalido(_e):  # ex.: caractere nulo num texto, que o PostgreSQL não aceita

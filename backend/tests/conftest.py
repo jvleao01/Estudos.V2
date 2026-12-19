@@ -1,6 +1,7 @@
 import os
 import sys
 from pathlib import Path
+from urllib.parse import urlsplit
 
 import pytest
 
@@ -8,11 +9,10 @@ BACKEND = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(BACKEND))
 
 import psycopg  # noqa: E402
-from psycopg.conninfo import make_conninfo  # noqa: E402
 
 # Servidor PostgreSQL para os testes. O banco estudos_test é criado e apagado nele; o DATABASE_URL real não é usado.
 SERVIDOR_TESTE = os.environ.get("TESTE_DATABASE_URL", "postgresql://postgres:postgres@127.0.0.1:5432/postgres")
-os.environ["DATABASE_URL"] = make_conninfo(SERVIDOR_TESTE, dbname="estudos_test")
+os.environ["DATABASE_URL"] = urlsplit(SERVIDOR_TESTE)._replace(path="/estudos_test").geturl()
 
 TABELAS = ["aulas_desmarcadas", "aulas_semana", "semestres", "sessoes_estudo", "trabalhos", "provas", "materias"]
 
