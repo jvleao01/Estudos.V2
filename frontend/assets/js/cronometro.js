@@ -1,17 +1,17 @@
 /* Página Cronômetro.
-   Depende de: dashboard-utils.js (formatMinutos), cronometro-utils.js, api.js, ui.js
+   Depende de: dashboard-utils.js (formatMinutos), cronometro-utils.js, api.js, icones-materias.js, ui.js
    A sessão vive só na memória da página: fechar ou recarregar perde o tempo (decisão do usuário). */
 (function () {
   const $ = (id) => document.getElementById(id);
   const TITULO = 'Estudos · Cronômetro';
 
   // fase: 'parado' | 'rodando' | 'pausado'
-  const estado = { materias: [], fase: 'parado', acumuladoMs: 0, inicioTrecho: null, inicioSessao: null };
+  const estado = { materias: [], materiaId: null, fase: 'parado', acumuladoMs: 0, inicioTrecho: null, inicioSessao: null };
   let saindo = false; // o usuário já confirmou sair pela barra de navegação
 
   const decorrido = () => decorridoMs(estado, Date.now());
   const emSessao = () => estado.fase !== 'parado';
-  const materiaAtual = () => estado.materias.find((m) => String(m.id) === $('materia').value) || null;
+  const materiaAtual = () => estado.materias.find((m) => m.id === estado.materiaId) || null;
 
   // ---------- tela ----------
   function tick() {
@@ -28,13 +28,29 @@
     $('btn-pausar').textContent = fase === 'pausado' ? 'Retomar' : 'Pausar';
     $('btn-finalizar').hidden = fase === 'parado';
     $('btn-cancelar').hidden = fase === 'parado';
-    $('materia').disabled = fase !== 'parado';
+    $('btn-materia').disabled = fase !== 'parado' || !estado.materias.length;
     $('mostrador').classList.toggle('crono__mostrador--pausado', fase === 'pausado');
     $('mostrador').classList.toggle('crono__mostrador--rodando', fase === 'rodando');
     $('estado-texto').textContent = fase === 'pausado' ? 'Pausado' : '';
     const m = materiaAtual();
-    $('materia-cor').style.setProperty('--cor', m ? m.cor : 'var(--borda)');
+    $('materia-selo').replaceChildren(seloMateria(m || { cor: 'var(--muted)' }));
+    $('materia-nome').textContent = m ? m.nome : 'Escolha a matéria';
     tick();
+  }
+
+  function abrirEscolha() {
+    $('lista-materias').replaceChildren(...estado.materias.map((m) => {
+      const atual = m.id === estado.materiaId;
+      return el('li', {}, el('button', {
+        class: 'escolha__item', type: 'button', style: `--cor:${m.cor}`, 'aria-pressed': String(atual), autofocus: atual,
+        onclick: () => { estado.materiaId = m.id; $('dlg-materia').close(); atualizarTela(); },
+      }, seloMateria(m),
+      el('span', { class: 'escolha__texto' },
+        el('span', { class: 'escolha__nome' }, m.nome),
+        el('span', { class: 'escolha__tempo' }, `${formatMinutos(m.minutosTotais)} estudadas`)),
+      atual ? icone('check') : null));
+    }));
+    $('dlg-materia').showModal();
   }
 
   function mostrarHoje(minutos) {
@@ -52,11 +68,6 @@
     try {
       const [materias] = await Promise.all([apiFetch('/api/materias?status=cursando'), carregarHoje()]);
       estado.materias = materias.slice().sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
-      const escolhida = $('materia').value;
-      $('materia').replaceChildren(
-        el('option', { value: '' }, 'Escolha a matéria'),
-        ...estado.materias.map((m) => el('option', { value: m.id, selected: String(m.id) === escolhida }, m.nome)),
-      );
       const primeira = $('area').hidden;
       $('area').hidden = false;
       if (primeira) animarEntrada(document.querySelectorAll('.crono__materia, .crono__mostrador, .crono__controles'));
@@ -122,6 +133,7 @@
       });
       travar(false);
       dlg.close();
+      m.minutosTotais += minutos;
       zerar();
       toast(`${formatMinutos(minutos)} salvos em ${m.nome}.`);
       carregarHoje().catch(() => {}); // o total do dia é só informativo
@@ -143,7 +155,7 @@
   }
 
   // ---------- eventos ----------
-  $('materia').addEventListener('change', atualizarTela);
+  $('btn-materia').addEventListener('click', abrirEscolha);
   $('btn-iniciar').addEventListener('click', iniciar);
   $('btn-pausar').addEventListener('click', () => (estado.fase === 'rodando' ? pausar() : retomar()));
   $('btn-finalizar').addEventListener('click', finalizar);

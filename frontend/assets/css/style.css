@@ -233,16 +233,18 @@ h1, h2, p { margin: 0; }
 }
 
 /* ---------- Dock (menu principal; crescimento dos ícones em dock.js) ---------- */
-/* Celular: barra flutuante embaixo, com 5 itens e o nome sempre visível. */
+/* Mesmo visual em toda tela: embaixo no celular (6 itens), no topo no computador (7). */
 .dock {
+  --dock-base: min(46px, calc((100vw - 100px) / 6)); /* encolhe só em celular muito estreito */
   position: fixed;
   left: 50%;
   bottom: calc(10px + env(safe-area-inset-bottom));
   z-index: 15;
   display: flex;
-  width: min(460px, calc(100% - 20px));
-  height: 66px;
-  padding: 0 6px;
+  align-items: flex-end;
+  gap: 8px;
+  height: calc(var(--dock-base) + 18px);
+  padding: 9px 10px;
   border-radius: 22px;
   background: rgba(11, 19, 36, 0.78);
   box-shadow:
@@ -253,126 +255,87 @@ h1, h2, p { margin: 0; }
   backdrop-filter: blur(20px) saturate(1.6);
   -webkit-backdrop-filter: blur(20px) saturate(1.6);
   transform: translateX(-50%);
+  touch-action: none; /* deslizar o dedo no Dock escolhe o ícone em vez de rolar a página */
 }
 .dock__item {
   position: relative;
-  display: flex;
-  flex: 1 1 0;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 3px;
-  min-width: 0;
-  color: var(--muted);
-  text-decoration: none;
+  flex: none;
+  width: var(--tamanho, var(--dock-base));
+  height: var(--tamanho, var(--dock-base));
+  color: #c9d7f2;
   outline: none;
+  text-decoration: none;
   -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
 }
 .dock__item--computador { display: none; }
 .dock__tile {
+  position: absolute;
+  bottom: 0;
+  left: 0;
   display: grid;
   place-items: center;
-  width: 46px;
-  height: 30px;
-  border-radius: 12px;
-  transition: background 160ms, transform 120ms;
+  width: var(--dock-base);
+  height: var(--dock-base);
+  border-radius: 13px;
+  background: linear-gradient(180deg, #1c2a49 0%, #111b33 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(120, 165, 255, 0.14),
+    inset 0 1px 0 rgba(200, 220, 255, 0.14),
+    0 4px 10px -4px rgba(0, 0, 0, 0.8);
+  transform: scale(var(--escala, 1));
+  transform-origin: 0 100%;
+  transition: background 160ms, color 160ms;
 }
 .dock__tile .icone { width: 21px; height: 21px; }
-.dock__nome { max-width: 100%; font-size: 10.5px; font-weight: 600; line-height: 1.2; white-space: nowrap; }
-.dock__item.ativo { color: var(--text); }
-.dock__item.ativo .dock__tile { background: rgba(var(--accent-rgb), 0.22); color: var(--accent); }
-.dock__item:active .dock__tile { transform: scale(0.92); }
+.dock__item.ativo .dock__tile { background: linear-gradient(180deg, #3f7dff 0%, #1f4fc4 100%); color: #fff; }
+.dock__item:active .dock__tile { filter: brightness(0.8); }
 .dock__item:focus-visible .dock__tile { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-@media (max-width: 359px) { .dock__nome { font-size: 9px; } }
-
-/* Computador: no topo, 7 ícones, nome só no item apontado. */
-@media (min-width: 900px) {
-  .dock {
-    --dock-base: 46px;
-    --dock-vao: 10px;
-    top: 12px;
-    bottom: auto;
-    gap: var(--dock-vao);
-    align-items: flex-start;
-    width: auto;
-    height: 64px;
-    padding: 8px 10px;
-  }
-  .dock__item, .dock__item--computador {
-    display: block;
-    flex: none;
-    width: var(--tamanho, var(--dock-base));
-    height: var(--tamanho, var(--dock-base));
-    color: #c9d7f2;
-  }
-  .dock__tile {
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: var(--dock-base);
-    height: var(--dock-base);
-    border-radius: 13px;
-    background: linear-gradient(180deg, #1c2a49 0%, #111b33 100%);
-    box-shadow:
-      inset 0 0 0 1px rgba(120, 165, 255, 0.14),
-      inset 0 1px 0 rgba(200, 220, 255, 0.14),
-      0 4px 10px -4px rgba(0, 0, 0, 0.8);
-    transform: scale(var(--escala, 1));
-    transform-origin: 0 0;
-    transition: background 160ms, color 160ms;
-  }
-  .dock__item:hover .dock__tile { color: #fff; }
-  .dock__item:active .dock__tile { transform: scale(var(--escala, 1)); filter: brightness(0.8); }
-  .dock__item.ativo .dock__tile { background: linear-gradient(180deg, #3f7dff 0%, #1f4fc4 100%); color: #fff; }
-  .dock__item.ativo::after {
-    content: "";
-    position: absolute;
-    bottom: calc(100% + 2px);
-    left: 50%;
-    width: 4px;
-    height: 4px;
-    margin-left: -2px;
-    border-radius: 50%;
-    background: var(--accent);
-  }
-  .dock__nome {
-    position: absolute;
-    top: calc(100% + 12px);
-    left: 50%;
-    max-width: none;
-    padding: 7px 10px;
-    border-radius: 8px;
-    background: var(--surface-2);
-    box-shadow: inset 0 0 0 1px var(--borda), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
-    color: var(--text);
-    font-size: 12px;
-    line-height: 1;
-    opacity: 0;
-    pointer-events: none;
-    transform: translate(-50%, -4px);
-    transition: opacity 160ms, transform 160ms;
-  }
-  .dock__item:hover .dock__nome, .dock__item:focus-visible .dock__nome { opacity: 1; transform: translate(-50%, 0); }
+.dock__item.ativo::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: var(--accent);
 }
-
-/* ---------- Atalho da Faculdade (só onde ela não aparece no Dock) ---------- */
-.atalho-faculdade {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 48px;
-  padding: 0 16px;
-  border: 1px solid var(--borda);
-  border-radius: var(--radius);
-  background: linear-gradient(100deg, rgba(var(--accent-rgb), 0.2), rgba(var(--accent-rgb), 0.05));
+/* Nome: aparece no item sob o mouse, o dedo ou o foco do teclado. */
+.dock__nome {
+  position: absolute;
+  bottom: calc(100% + 14px);
+  left: 50%;
+  padding: 7px 10px;
+  border-radius: 8px;
+  background: var(--surface-2);
+  box-shadow: inset 0 0 0 1px var(--borda), 0 8px 20px -8px rgba(0, 0, 0, 0.7);
   color: var(--text);
+  font-size: 12px;
   font-weight: 600;
-  text-decoration: none;
+  line-height: 1;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transform: translate(-50%, 4px);
+  transition: opacity 160ms, transform 160ms;
 }
-.atalho-faculdade .icone { color: var(--accent); }
-.atalho-faculdade .atalho-faculdade__seta { width: 17px; height: 17px; margin-left: auto; color: var(--muted); }
-.atalho-faculdade:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.dock__item.apontado .dock__nome, .dock__item:focus-visible .dock__nome { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: hover) {
+  .dock__item:hover .dock__tile { color: #fff; }
+  .dock__item:hover .dock__nome { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (min-width: 900px) {
+  .dock { --dock-base: 46px; top: 12px; bottom: auto; align-items: flex-start; gap: 10px; }
+  .dock__item--computador { display: block; }
+  .dock__tile { top: 0; bottom: auto; transform-origin: 0 0; }
+  .dock__item.ativo::after { top: auto; bottom: calc(100% + 2px); }
+  .dock__nome { top: calc(100% + 12px); bottom: auto; }
+}
 
 /* ---------- Ícone da matéria, na cor dela ---------- */
 .selo-materia {
@@ -394,7 +357,6 @@ h1, h2, p { margin: 0; }
 /* ---------- Desktop ---------- */
 @media (min-width: 900px) {
   :root { --nav-h: 0px; --topo-h: 84px; }
-  .atalho-faculdade { display: none; }
   .dashboard {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 18px;

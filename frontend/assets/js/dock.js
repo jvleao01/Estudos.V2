@@ -1,37 +1,41 @@
-/* Dock (menu principal). O visual fica em style.css; aqui só o crescimento dos ícones perto do mouse.
-   Só no computador, com mouse: no toque ou com "reduzir movimento" o Dock fica parado.
-   Depende de: dock-utils.js */
+/* Dock (menu principal). O visual fica em style.css; aqui, o crescimento dos ícones perto do mouse ou do dedo
+   e, no toque, escolher deslizando: o ícone sob o dedo mostra o nome e abre ao soltar.
+   Com "reduzir movimento" os ícones não crescem. Depende de: dock-utils.js */
 (function () {
   const dock = document.querySelector('.dock');
   if (!dock) return;
-  const ATIVO = window.matchMedia(
-    '(min-width: 900px) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)');
-  const PICO = 1.42; // ícone sob o mouse, em relação ao tamanho de repouso
-  const ALCANCE = 150;
+  const ANIMA = window.matchMedia('(prefers-reduced-motion: no-preference)');
+  const COMPUTADOR = window.matchMedia('(min-width: 900px)');
 
-  const itens = [...dock.querySelectorAll('.dock__item')].map((no) => ({ no, tamanho: 0, velocidade: 0 }));
-  let mouseX = null;
+  const todos = [...dock.querySelectorAll('.dock__item')].map((no) => ({ no, tamanho: 0, velocidade: 0 }));
+  const visiveis = () => todos.filter((i) => i.no.offsetParent !== null || i.no.offsetWidth > 0);
+  let ponteiroX = null;
   let quadro = 0;
   let ultimo = 0;
 
-  const medida = (nome) => parseFloat(getComputedStyle(dock).getPropertyValue(nome));
+  function medidas(itens) {
+    const base = parseFloat(getComputedStyle(itens[0].no.querySelector('.dock__tile')).width);
+    const vao = parseFloat(getComputedStyle(dock).columnGap);
+    const caixa = dock.getBoundingClientRect();
+    const centro = caixa.left + caixa.width / 2;
+    // Centros em repouso: medir os ícones já crescidos faria o Dock tremer.
+    return { base, meio: (i) => centro + (i - (itens.length - 1) / 2) * (base + vao) };
+  }
 
   function desenhar(agora) {
     quadro = 0;
-    if (!ATIVO.matches) return;
+    const itens = visiveis();
+    if (!ANIMA.matches || !itens.length) return;
     const dt = Math.max(0.001, (agora - ultimo) / 1000);
     ultimo = agora;
-    const base = medida('--dock-base');
-    const vao = medida('--dock-vao');
-    const caixa = dock.getBoundingClientRect();
-    const centro = caixa.left + caixa.width / 2;
-    // Distâncias pela posição de repouso: medir os ícones já crescidos faria o Dock tremer.
-    const meio = (i) => centro + (i - (itens.length - 1) / 2) * (base + vao);
+    const { base, meio } = medidas(itens);
+    const pico = base * (COMPUTADOR.matches ? 1.42 : 1.3); // menor no celular para caber na tela
+    const alcance = COMPUTADOR.matches ? 150 : 110;
     const focado = itens.findIndex((i) => i.no.matches(':focus-visible'));
-    const foco = mouseX !== null ? mouseX : (focado >= 0 ? meio(focado) : null);
+    const foco = ponteiroX !== null ? ponteiroX : (focado >= 0 ? meio(focado) : null);
     let mexendo = false;
     itens.forEach((item, i) => {
-      const alvo = tamanhoIcone(foco === null ? null : foco - meio(i), base, base * PICO, ALCANCE);
+      const alvo = tamanhoIcone(foco === null ? null : foco - meio(i), base, pico, alcance);
       Object.assign(item, passoMola({ tamanho: item.tamanho || base, velocidade: item.velocidade }, alvo, dt));
       if (item.tamanho !== alvo) mexendo = true;
       item.no.style.setProperty('--tamanho', `${item.tamanho.toFixed(2)}px`);
@@ -41,29 +45,89 @@
   }
 
   function acordar() {
-    if (quadro || !ATIVO.matches) return;
+    if (quadro || !ANIMA.matches) return;
     ultimo = performance.now();
     quadro = requestAnimationFrame(desenhar);
   }
 
+  // Volta tudo ao CSS (mudou o tamanho da tela ou a preferência de movimento).
   function repouso() {
     cancelAnimationFrame(quadro);
     quadro = 0;
-    mouseX = null;
-    for (const item of itens) {
+    ponteiroX = null;
+    apontar(null);
+    for (const item of todos) {
       Object.assign(item, { tamanho: 0, velocidade: 0 });
       item.no.style.removeProperty('--tamanho');
       item.no.style.removeProperty('--escala');
     }
   }
 
-  dock.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    mouseX = e.clientX;
+  function apontar(no) {
+    for (const i of todos) i.no.classList.toggle('apontado', i.no === no);
+  }
+
+  // ---------- toque ----------
+  let toque = null; // { id }
+  let ignorarCliqueAte = 0;
+
+  // Item mais perto do dedo; null se ele saiu do Dock (soltar ali cancela).
+  function itemSob(x, y) {
+    const c = dock.getBoundingClientRect();
+    if (x < c.left || x > c.right || y < c.top - 30 || y > c.bottom + 30) return null;
+    const dist = (i) => { const r = i.no.getBoundingClientRect(); return Math.abs(x - (r.left + r.width / 2)); };
+    return visiveis().reduce((a, b) => (dist(b) < dist(a) ? b : a)).no;
+  }
+
+  function soltar() {
+    toque = null;
+    ponteiroX = null;
+    apontar(null);
+    acordar();
+  }
+
+  dock.addEventListener('pointerdown', (e) => {
+    if (e.pointerType === 'mouse' || toque) return;
+    toque = { id: e.pointerId };
+    dock.setPointerCapture(e.pointerId); // o dedo pode sair do ícone (ou do Dock) sem perder o gesto
+    ponteiroX = e.clientX;
+    apontar(itemSob(e.clientX, e.clientY));
     acordar();
   });
-  dock.addEventListener('pointerleave', () => { mouseX = null; acordar(); });
+  dock.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') {
+      if (!toque || e.pointerId !== toque.id) return;
+      const alvo = itemSob(e.clientX, e.clientY);
+      apontar(alvo);
+      ponteiroX = alvo ? e.clientX : null;
+    } else {
+      ponteiroX = e.clientX;
+    }
+    acordar();
+  });
+  dock.addEventListener('pointerup', (e) => {
+    if (!toque || e.pointerId !== toque.id) return;
+    const alvo = itemSob(e.clientX, e.clientY);
+    soltar();
+    // Abre aqui, e não no clique do navegador: depois de deslizar ele pode não vir, ou vir no ícone errado.
+    ignorarCliqueAte = performance.now() + 500;
+    if (alvo) alvo.click();
+  });
+  dock.addEventListener('pointercancel', (e) => { if (toque && e.pointerId === toque.id) soltar(); });
+  dock.addEventListener('click', (e) => {
+    // isTrusted: clique do próprio navegador, repetido depois do nosso alvo.click()
+    if (e.isTrusted && performance.now() < ignorarCliqueAte) { e.preventDefault(); e.stopPropagation(); }
+  }, true);
+  dock.addEventListener('contextmenu', (e) => { if (toque) e.preventDefault(); });
+
+  dock.addEventListener('pointerleave', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    ponteiroX = null;
+    acordar();
+  });
   dock.addEventListener('focusin', acordar);
   dock.addEventListener('focusout', acordar);
-  ATIVO.addEventListener('change', repouso);
+  ANIMA.addEventListener('change', repouso);
+  window.addEventListener('resize', repouso);
+  window.addEventListener('pageshow', repouso); // voltar pelo histórico não deixa um ícone crescido
 })();

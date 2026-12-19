@@ -61,7 +61,7 @@ Resumo da semana atual (segunda a domingo):
 
 ### Menu
 - **Computador:** Dock flutuante no topo com todas as páginas; os ícones crescem perto do mouse.
-- **Celular:** Dock embaixo com Início, Matérias, Trabalhos, Calendário e Cronômetro. Notas abre pelo card do Início, que também tem o atalho da Faculdade.
+- **Celular:** Dock embaixo com o mesmo visual: Início, Matérias, Trabalhos, Calendário, Cronômetro e Faculdade; dá para deslizar o dedo e soltar no ícone. Notas abre pelo card do Início.
 
 ---
 
@@ -202,7 +202,7 @@ Os arquivos `*-utils.js` têm só **funções puras** (contas e regras, sem mexe
 |---|---|
 | `api.js` | `apiFetch()`: chama a API e transforma erros em mensagens em português |
 | `ui.js` | Componentes compartilhados: criar elementos, ícones, toast, menu de ações, diálogos e abas |
-| `dock.js` | Dock: faz os ícones crescerem perto do mouse (só no computador) |
+| `dock.js` | Dock: faz os ícones crescerem perto do mouse ou do dedo e abre o item ao soltar |
 | `dock-utils.js` | Contas do Dock: tamanho de cada ícone e a mola da animação |
 | `icones-materias.js` | Os 24 ícones de matéria e o selo colorido que aparece nas telas |
 | `animacoes.js` | Animação de entrada (fade-up) com AOS |
